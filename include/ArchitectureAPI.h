@@ -37,13 +37,15 @@ extern "C"
  * \brief  Returns info about the current architecture, e.g. name, version.
  */
 ARCH_EXPORT ArchitectureInfo* ARCH_CALL getArchitectureInfo();
+typedef ArchitectureInfo* (*getArchitectureInfoFn)();
 
 /**
  * \brief  Assembles program string into architecture-specific form. Handles bit lengths,
- *         labels, instruction syntax, etc. Returns struct containing result code and pointer
+ *         labels, instruction syntax, etc. Outputs struct containing result code and pointer
  *         to program.
  */
-ARCH_EXPORT AssemblyResult* ARCH_CALL assemble(const char* programStr);
+ARCH_EXPORT void ARCH_CALL assemble(const char* program, AssemblyResult* result);
+typedef void (*assembleFn)(const char*, AssemblyResult*);
 
 /**
  * \brief  Sets up memories and loads program of instructions. Sets registers, flags, etc. to

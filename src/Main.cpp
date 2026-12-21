@@ -1,5 +1,6 @@
 #include <iostream>
 #include <string>
+#include <fstream>
 
 #include "ArchitectureLibrary.h"
 #include "ArchitectureAPI.h"
@@ -16,6 +17,12 @@ void printUsage()
  */
 bool parseArgs(int argc, char** argv, std::string* libName, std::string* asmFilePath);
 
+/**
+ * \brief  Extracts assembly file into combined string. Returns true if successful, or false if
+ *         there was a problem reading the file.
+ */
+bool getProgramString(const std::string& filePath, std::string& programString);
+
 int main(int argc, char** argv)
 {
     std::string archLibName;
@@ -25,15 +32,28 @@ int main(int argc, char** argv)
     ArchitectureLibrary archLib;
     archLib.load(archLibName);
 
-    auto getArchInfo = (ArchitectureInfo*(*)())(archLib.getFunction("getArchitectureInfo"));
+    auto getArchInfo = (getArchitectureInfoFn)(archLib.getFunction("getArchitectureInfo"));
     if (!getArchInfo)
     {
-        std::cerr << "Error getting architecture information.\n";
+        std::cerr << "Error getting architecture information function.\n";
         return 1;
     }
-
     ArchitectureInfo* archInfo = getArchInfo();
-    std::cout << "Loaded architecture name = " + std::string(archInfo->name);
+    std::cout << "Loaded architecture name = " + std::string(archInfo->name) + "\n";
+
+    auto assemble = (assembleFn)(archLib.getFunction("assemble"));
+    if (!assemble)
+    {
+        std::cerr << "Error getting assemble function.\n";
+        return 1;
+    }
+    std::string programString;
+    if (!getProgramString(assemblyFile, programString)) return 1;
+
+    std::cout << "Assembling...\n";
+    AssemblyResult assemblyResult;
+    assemble(programString.c_str(), &assemblyResult);
+
     return 0;
 }
 
@@ -84,6 +104,25 @@ bool parseArgs(int argc, char** argv, std::string* libName, std::string* asmFile
 
     *libName = arch;
     *asmFilePath = argv[argc-1];
+
+    return true;
+}
+
+bool getProgramString(const std::string& filePath, std::string& programString)
+{
+    std::ifstream file(filePath);
+    if (!file.is_open())
+    {
+        std::cerr << "Error opening file '" + filePath + "'.\n";
+        return false;
+    }
+    programString.clear();
+    std::string line;
+    while (std::getline(file, line))
+    {
+        programString = programString + line + "\n";
+    }
+    file.close();
 
     return true;
 }
