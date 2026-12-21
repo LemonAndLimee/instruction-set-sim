@@ -1,10 +1,32 @@
+#include <iostream>
+
 #include "ArchitectureLibrary.h"
 
-/**
- * \brief  Loads dynamic library representing specific architecture/instr set.
- */
-bool ArchitectureLibrary::load(const std::string& path)
+#ifndef LIBS_PATH
+#define LIBS_PATH "build/Debug/"
+#endif
+
+static std::string getLibExtension()
 {
+#ifdef _WIN32
+    return ".dll";
+#elif __APPLE__
+    return ".dylib";
+#else
+    return ".so";
+#endif 
+}
+
+/**
+ * \brief  Loads dynamic library representing specific architecture/instr set. Pass the
+ *         library name, and the function will create a path with the correct extension.
+ */
+bool ArchitectureLibrary::load(const std::string& name)
+{
+    std::string extension = getLibExtension();
+    std::string path = LIBS_PATH + name + extension;
+    std::cout << "Loading architecture library: " + path + "\n";
+
 #ifdef _WIN32
     handle = LoadLibraryA(path.c_str());
 #else

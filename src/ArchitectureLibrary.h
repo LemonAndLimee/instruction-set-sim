@@ -15,7 +15,7 @@
 class ArchitectureLibrary
 {
 public:
-    bool load(const std::string& path);
+    bool load(const std::string& name);
     void* getFunction(const char* name);
     void unload();
 

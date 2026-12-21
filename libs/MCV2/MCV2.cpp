@@ -1,12 +1,12 @@
 #include "ArchitectureAPI.h"
 
-ArchitectureAPI api = {
+ArchitectureInfo archInfo = {
     0,      // Version
     "MCV2"  // Name
 };
 
 extern "C" ARCH_EXPORT
-ArchitectureAPI* getArchitectureAPI()
+ArchitectureInfo* getArchitectureInfo()
 {
-    return &api;
+    return &archInfo;
 }

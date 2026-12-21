@@ -14,6 +14,7 @@ target_include_directories(simulator
     PRIVATE include
 )
 target_link_libraries(simulator PRIVATE ${CMAKE_DL_LIBS})
+target_compile_definitions(simulator PUBLIC LIBS_PATH="build/Debug/")
 
 
 # Minecraft CPU V2 Library
