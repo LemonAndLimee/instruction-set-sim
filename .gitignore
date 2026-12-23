@@ -1,6 +1,7 @@
 *.asm
 
 .vscode
+.DS_STORE
 
 # Prerequisites
 *.d

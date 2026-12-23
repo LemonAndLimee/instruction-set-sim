@@ -3,17 +3,23 @@
 #include "ArchitectureLibrary.h"
 
 #ifndef LIBS_PATH
+#ifdef _WIN32
 #define LIBS_PATH "build/Debug/"
+#else
+#define LIBS_PATH "build/"
+#endif
 #endif
 
-static std::string getLibExtension()
+/**
+ * \brief  Calculates full file name of lib, including any file extensions and
+ *         prefixes, e.g. libX.so, or X.dll
+ */
+static std::string getLibFileName(std::string name)
 {
 #ifdef _WIN32
-    return ".dll";
-#elif __APPLE__
-    return ".dylib";
+    return name + ".dll";
 #else
-    return ".so";
+    return "lib" + name + ".so";
 #endif 
 }
 
@@ -23,8 +29,8 @@ static std::string getLibExtension()
  */
 bool ArchitectureLibrary::load(const std::string& name)
 {
-    std::string extension = getLibExtension();
-    std::string path = LIBS_PATH + name + extension;
+    std::string fileName = getLibFileName(name);
+    std::string path = LIBS_PATH + fileName;
     std::cout << "Loading architecture library: " + path + "\n";
 
 #ifdef _WIN32
