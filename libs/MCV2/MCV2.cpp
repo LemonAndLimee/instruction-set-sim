@@ -15,15 +15,34 @@ static Program assembledProgram;
 static CPU cpu;
 
 static ArchitectureInfo archInfo = {
-    0,      // Version
+    1,      // Version
     "MCV2"  // Name
 };
 
 // Library exports:
 
 extern "C" ARCH_EXPORT
-ArchitectureInfo* getArchitectureInfo()
+ArchitectureInfo* getArchitectureInfo(bool print)
 {
+    if (print)
+    {
+        std::cout << archInfo.name << " version " << archInfo.version << "\n";
+        std::cout << "Minecraft CPU V2, built in 2026.\n";
+        std::cout << "Specs:\n";
+        std::cout << "  Instruction format: opcode[5:0] op1[3:0] op2[3:0] op2[3:0]\n";
+        std::cout << "  Word len = 1 byte\n";
+        std::cout << "  16 registers, 16-cell instr RAM, 256 bytes data RAM, 256 ports, 16-depth stack\n";
+        std::cout << "Variables:\n";
+        std::cout << "  pc            Program counter\n";
+        std::cout << "  pc.next       Next PC value, to be written on the next clock pulse\n";
+        std::cout << "  rx            Register number x, e.g. r0\n";
+        std::cout << "  alu.zero      ALU zero flag\n";
+        std::cout << "  alu.carry     ALU carry flag\n";
+        std::cout << "  instr_ram[x]  Instruction RAM cell at addr x\n";
+        std::cout << "  data_ram[x]   Data RAM cell at addr x\n";
+        std::cout << "  stack[x]      Stack slot x\n";
+        std::cout << "  port[x]       Port buffer at addr x\n";
+    }
     return &archInfo;
 }
 

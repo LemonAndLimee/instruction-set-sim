@@ -3,8 +3,7 @@
 #include <fstream>
 
 #include "ArchitectureLibrary.h"
-#include "ArchitectureAPI.h"
-
+#include "UI.h"
 
 void printUsage()
 {
@@ -30,23 +29,23 @@ int main(int argc, char** argv)
     std::string assemblyFile;
     if (parseArgs(argc, argv, &archLibName, &assemblyFile) != true) return 1;
 
-    ArchitectureLibrary archLib;
-    if (!archLib.load(archLibName))
+    std::shared_ptr<ArchitectureLibrary> archLib = std::make_shared<ArchitectureLibrary>();
+    if (!archLib->load(archLibName))
     {
         std::cerr << "Failed to load architecture library.\n";
         return 1;
     }
 
-    ArchitectureInfo* archInfo = archLib.getArchitectureInfo();
-    std::cout << "Loaded architecture name = " + std::string(archInfo->name) + "\n";
-
     std::string programString;
     if (!getProgramString(assemblyFile, programString)) return 1;
 
-    if (!archLib.loadProgram(programString.c_str())) return 1;
-    archLib.reset();
+    if (!archLib->loadProgram(programString.c_str())) return 1;
+    archLib->reset();
     std::cout << "Assembled and loaded program.\n";
-
+    std::cout << "Setup complete, awaiting user input...\n";
+    std::cout << "-----------------------------\n";
+    // Main program loop
+    UI::commandLoop(archLib);
     return 0;
 }
 

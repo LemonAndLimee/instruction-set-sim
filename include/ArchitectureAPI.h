@@ -27,10 +27,12 @@ struct ExecutionResult
 extern "C"
 {
 /**
- * \brief  Returns info about the current architecture, e.g. name, version.
+ * \brief  Prints information and specs about the architecture. Returns info struct
+ *         with common attributes e.g. name, version. If print is set to false, only
+ *         the struct is returned, with no print message.
  */
-ARCH_EXPORT ArchitectureInfo* ARCH_CALL getArchitectureInfo();
-typedef ArchitectureInfo* (*getArchitectureInfoFn)();
+ARCH_EXPORT ArchitectureInfo* ARCH_CALL getArchitectureInfo(bool print);
+typedef ArchitectureInfo* (*getArchitectureInfoFn)(bool);
 
 /**
  * \brief  Loads and assembles program string into architecture-specific form.
