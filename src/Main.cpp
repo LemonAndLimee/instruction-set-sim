@@ -3,7 +3,7 @@
 #include <fstream>
 
 #include "ArchitectureLibrary.h"
-#include "Commands.h"
+#include "Simulator.h"
 
 void printUsage()
 {
@@ -18,10 +18,11 @@ void printUsage()
 bool parseArgs(int argc, char** argv, std::string* libName, std::string* asmFilePath);
 
 /**
- * \brief  Extracts assembly file into combined string. Returns true if successful, or false if
- *         there was a problem reading the file.
+ * \brief  Reads assembly file. Outputs in 2 forms: combined string and list of lines.
  */
-bool getProgramString(const std::string& filePath, std::string& programString);
+bool getProgramString(const std::string& filePath,
+                      std::string& programString,
+                      std::vector<std::string>& lines);
 
 int main(int argc, char** argv)
 {
@@ -37,15 +38,18 @@ int main(int argc, char** argv)
     }
 
     std::string programString;
-    if (!getProgramString(assemblyFile, programString)) return 1;
+    std::vector<std::string> lines;
+    if (!getProgramString(assemblyFile, programString, lines)) return 1;
 
     if (!archLib->loadProgram(programString.c_str())) return 1;
     archLib->reset();
     std::cout << "Assembled and loaded program.\n";
     std::cout << "Setup complete, awaiting user input...\n";
     std::cout << "-----------------------------\n";
+
     // Main program loop
-    Commands::commandLoop(archLib);
+    std::unique_ptr<Simulator> simulator = std::make_unique<Simulator>(archLib, lines);
+    simulator->commandLoop();
     return 0;
 }
 
@@ -100,7 +104,9 @@ bool parseArgs(int argc, char** argv, std::string* libName, std::string* asmFile
     return true;
 }
 
-bool getProgramString(const std::string& filePath, std::string& programString)
+bool getProgramString(
+    const std::string& filePath, std::string& programString, std::vector<std::string>& lines
+)
 {
     std::ifstream file(filePath);
     if (!file.is_open())
@@ -113,6 +119,7 @@ bool getProgramString(const std::string& filePath, std::string& programString)
     while (std::getline(file, line))
     {
         programString = programString + line + "\n";
+        lines.push_back(line);
     }
     file.close();
 

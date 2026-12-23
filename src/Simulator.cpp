@@ -1,32 +1,20 @@
 #include <iostream>
 
-#include "Commands.h"
-#include "SimulatorConfig.h"
+#include "Simulator.h"
 
-// Currently loaded architecture library
-static std::shared_ptr<ArchitectureLibrary> archLib;
-// Current simulator configuration/environment
-static std::unique_ptr<SimulatorConfig> config;
+Simulator::Simulator(std::shared_ptr<ArchitectureLibrary> lib, std::vector<std::string>& programLines)
+{
+    m_archLib = lib;
+    m_programLines = programLines;
+    m_config = std::make_unique<SimulatorConfig>();
+}
 
 /**
- * \brief  Executes command string. If string is not valid command, an error message is
- *         printed (nothing needs returning as the command loop will continue).
+ * \brief  Loops waiting for and executing user commands. This becomes the program event loop,
+ *         so it is not exited until the program end.
  */
-static void runCommand(std::string commandStr);
-
-// UI commands:
-static void executeHelp();
-static void executeInfo();
-static void executeReset();
-static void executeWatch(std::string variable);
-static void executeBreakpoint(size_t lineNum);
-
-void Commands::commandLoop(std::shared_ptr<ArchitectureLibrary> lib)
+void Simulator::commandLoop()
 {
-    // Setup simulator environment
-    archLib = lib;
-    config = std::make_unique<SimulatorConfig>();
-
     std::string commandStr;
     while (true)
     {
@@ -38,7 +26,11 @@ void Commands::commandLoop(std::shared_ptr<ArchitectureLibrary> lib)
     }
 }
 
-static void runCommand(std::string commandStr)
+/**
+ * \brief  Executes command string. If string is not valid command, an error message is
+ *         printed (nothing needs returning as the command loop will continue).
+ */
+void Simulator::runCommand(std::string commandStr)
 {
     if (commandStr == "help") executeHelp();
     else if (commandStr == "info") executeInfo();
@@ -79,7 +71,7 @@ static void runCommand(std::string commandStr)
     }
 }
 
-static void executeHelp()
+void Simulator::executeHelp()
 {
     std::cout << "-----------------------------\n";
     std::cout << "User Commands:\n";
@@ -98,39 +90,45 @@ static void executeHelp()
     std::cout << "-----------------------------\n";
 }
 
-static void executeInfo()
+void Simulator::executeInfo()
 {
     std::cout << "-----------------------------\n";
     // Call on the architecture library to print information
-    archLib->getArchitectureInfo(true);
+    m_archLib->getArchitectureInfo(true);
     std::cout << "-----------------------------\n";
 }
 
-static void executeReset()
+void Simulator::executeReset()
 {
-    archLib->reset();
+    m_archLib->reset();
     std::cout << "Reset CPU state.\n";
 }
 
-static void executeWatch(std::string variable)
+void Simulator::executeWatch(std::string variable)
 {
-    if (!config->watches.contains(variable))
+    if (!m_config->watches.contains(variable))
     {
-        config->watches.insert(variable);
+        m_config->watches.insert(variable);
     }
     std::cout << "Watching variable '" << variable << "'.\n";
 }
 
-static void executeBreakpoint(size_t lineNum)
+void Simulator::executeBreakpoint(size_t lineNum)
 {
-    if (config->breakpoints.contains(lineNum))
+    if (m_config->breakpoints.contains(lineNum))
     {
-        config->breakpoints.erase(lineNum);
+        m_config->breakpoints.erase(lineNum);
         std::cout << "Removed breakpoint on line " << lineNum << ".\n";
     }
     else
     {
-        config->breakpoints.insert(lineNum);
+        // Line numbers start at 1
+        if (lineNum <= 0 || lineNum > m_programLines.size())
+        {
+            std::cerr << "Line number out of range.\n";
+            return;
+        }
+        m_config->breakpoints.insert(lineNum);
         std::cout << "Breakpoint added on line " << lineNum << ".\n";
     }
 }
