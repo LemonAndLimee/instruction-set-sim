@@ -41,8 +41,8 @@ int main(int argc, char** argv)
     std::vector<std::string> lines;
     if (!getProgramString(assemblyFile, programString, lines)) return 1;
 
-    if (!archLib->loadProgram(programString.c_str())) return 1;
-    archLib->reset();
+    if (!archLib->m_loadProgram(programString.c_str())) return 1;
+    archLib->m_reset();
     std::cout << "Assembled and loaded program.\n";
     std::cout << "Setup complete, awaiting user input...\n";
     std::cout << "-----------------------------\n";

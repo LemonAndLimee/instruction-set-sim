@@ -7,6 +7,7 @@
 #include "ArchitectureAPI.h"
 #include "Instructions.h"
 #include "CPU.h"
+#include "Utility.h"
 
 using namespace Instructions;
 
@@ -79,4 +80,131 @@ extern "C" ARCH_EXPORT
 void reset()
 {
     cpu.resetState();
+}
+
+extern "C" ARCH_EXPORT
+bool getVarInfo(const char* variable, VariableInfo* info)
+{
+    if (variable == nullptr || info == nullptr)
+    {
+        std::cerr << "Passed nullptr to get var info function.\n";
+        return false;
+    }
+    std::string varString = std::string(variable);
+    if (varString.size() == 0)
+    {
+        std::cerr << "Received empty variable string.\n";
+        return false;
+    }
+
+    if (varString == "pc")
+    {
+        info->pointer = (void*)(&cpu.programCounter);
+        info->bitLen = 16; // 12-bit instr addr = uint16_t
+    }
+    else if (varString == "pc.next")
+    {
+        info->pointer = (void*)(&cpu.nextProgramCounter);
+        info->bitLen = 16; // 12-bit instr addr = uint16_t
+    }
+    else if (varString[0] == 'r')
+    {
+        std::string numStr = varString.substr(1);
+        int regNum;
+        if (!getIntFromString(numStr, 4, &regNum)) return false;
+        info->pointer = (void*)(&cpu.registers[regNum]);
+        info->bitLen = 8; // 8-bit register value
+    }
+    else if (varString == "alu.zero")
+    {
+        info->pointer = (void*)(&cpu.zeroFlag);
+        info->bitLen = 8; // 1-bit flag = uint8_t
+    }
+    else if (varString == "alu.carry")
+    {
+        info->pointer = (void*)(&cpu.carryFlag);
+        info->bitLen = 8; // 1-bit flag = uint8_t
+    }
+    else if (varString.starts_with("instr_ram"))
+    {
+        // Expect a string of [x]
+        std::string accessStr = varString.substr(9);
+        if (accessStr.size() < 3 || accessStr[0] != '[' || accessStr[accessStr.size()-1] != ']')
+        {
+            std::cerr << "Invalid syntax, must be addressed with [x]\n";
+            return false;
+        }
+        std::string addrStr = accessStr.substr(1, accessStr.size()-2);
+    
+        // Expect 4-bit address
+        int addr;
+        if (!getIntFromString(addrStr, 4, &addr)) return false;
+    
+        info->pointer = (void*)(&cpu.instrRam[addr]);
+        info->bitLen = 32; // 18-bit instruction = uint32_t
+    }
+    else if (varString.starts_with("data_ram"))
+    {
+        std::string accessStr = varString.substr(8);
+        if (accessStr.size() < 3 || accessStr[0] != '[' || accessStr[accessStr.size()-1] != ']')
+        {
+            std::cerr << "Invalid syntax, must be addressed with [x]\n";
+            return false;
+        }
+        std::string addrStr = accessStr.substr(1, accessStr.size()-2);
+    
+        // Expect 8-bit address
+        int addr;
+        if (!getIntFromString(addrStr, 8, &addr)) return false;
+    
+        info->pointer = (void*)(&cpu.dataRam[addr]);
+        info->bitLen = 8; // 8-bit word
+    }
+    else if (varString.starts_with("port"))
+    {
+        std::string accessStr = varString.substr(4);
+        if (accessStr.size() < 3 || accessStr[0] != '[' || accessStr[accessStr.size()-1] != ']')
+        {
+            std::cerr << "Invalid syntax, must be addressed with [x]\n";
+            return false;
+        }
+        std::string addrStr = accessStr.substr(1, accessStr.size()-2);
+    
+        // Expect 8-bit address
+        int addr;
+        if (!getIntFromString(addrStr, 8, &addr)) return false;
+    
+        info->pointer = (void*)(&cpu.ports[addr]);
+        info->bitLen = 8; // 8-bit word
+    }
+    else if (varString.starts_with("stack"))
+    {
+        std::string accessStr = varString.substr(5);
+        if (accessStr.size() < 3 || accessStr[0] != '[' || accessStr[accessStr.size()-1] != ']')
+        {
+            std::cerr << "Invalid syntax, must be addressed with [x]\n";
+            return false;
+        }
+        std::string addrStr = accessStr.substr(1, accessStr.size()-2);
+    
+        // Expect 4-bit address
+        int addr;
+        if (!getIntFromString(addrStr, 4, &addr)) return false;
+    
+        info->pointer = (void*)(&cpu.stack[addr]);
+        info->bitLen = 16; // 12-bit instr addr = uint16_t
+    }
+    else
+    {
+        std::cerr << "Unknown variable '" << varString << "'\n";
+        return false;
+    }
+    return true;
+}
+
+extern "C" ARCH_EXPORT
+bool step()
+{
+    std::cout << "TODO: step\n";
+    return true;
 }

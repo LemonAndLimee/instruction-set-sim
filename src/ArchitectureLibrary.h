@@ -26,9 +26,11 @@ public:
     }
 
     // Loaded functions exported by the library
-    getArchitectureInfoFn getArchitectureInfo;
-    loadProgramFn loadProgram;
-    resetFn reset;
+    getArchitectureInfoFn m_getArchitectureInfo;
+    loadProgramFn m_loadProgram;
+    resetFn m_reset;
+    getVarInfoFn m_getVarInfo;
+    stepFn m_step;
 
 private:
     void* getFunction(const char* name);

@@ -17,11 +17,14 @@ struct ArchitectureInfo
     const char* name;
 };
 
-// Result of an instruction execution
-struct ExecutionResult
+struct VariableInfo
 {
-    bool result;
-    unsigned int programCounter;
+    void* pointer;
+    // Number of bits in the data type storing the variable (used for conversion).
+    // Not equivalent to the bit lengths of the field in the CPU.
+    // Expected to be a multiple of 8 and power of 2, e.g. 8, 16, 32, ..., to
+    // correspond to uint8_t, uint16_t, etc...
+    size_t bitLen;
 };
 
 extern "C"
@@ -49,7 +52,17 @@ ARCH_EXPORT void ARCH_CALL reset();
 typedef void (*resetFn)();
 
 /**
+ * \brief  Retrieves information about a variable, to be used by the simulator code.
+ *         Contains pointer to variable, as well as the number of bytes used by the
+ *         data type storing it.
+ *         If the variable string is invalid, it will return false.
+ */
+ARCH_EXPORT bool ARCH_CALL getVarInfo(const char* variable, VariableInfo* info);
+typedef bool (*getVarInfoFn)(const char*, VariableInfo*);
+
+/**
  * \brief  Runs the next instruction.
  */
-ARCH_EXPORT ExecutionResult ARCH_CALL step();
+ARCH_EXPORT bool ARCH_CALL step();
+typedef bool (*stepFn)();
 }

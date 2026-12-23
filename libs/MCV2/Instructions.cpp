@@ -3,6 +3,7 @@
 #include <sstream>
 
 #include "Instructions.h"
+#include "Utility.h"
 
 using namespace Instructions;
 
@@ -150,33 +151,6 @@ static const std::unordered_map<std::string, std::vector<OperandType>> operandCr
     {"PTW",  {REGISTER, REGISTER}},
     {"PTR",  {REGISTER, REGISTER}},
 };
-
-/**
- * \brief  Attempts to convert string to int, and validates it fits within required bit
- *         length.
- */
-static bool getIntFromString(std::string string, size_t bitLen, int* out)
-{
-    int value;
-    try
-    {
-        value = std::stoi(string);
-    }
-    catch(const std::exception& e)
-    {
-        std::cerr << "Could not convert operand " + string 
-            << " to int.\n";
-        return false;
-    }
-    if (value >= (1 << bitLen))
-    {
-        std::cerr << "Operand value " + std::to_string(value) 
-            << " out of range.\n";
-        return false;
-    }
-    *out = value;
-    return true;
-}
 
 static bool decodeInstructionString(std::string string, uint16_t addr, InstructionPtr instruction)
 {

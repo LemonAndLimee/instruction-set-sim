@@ -94,23 +94,27 @@ void Simulator::executeInfo()
 {
     std::cout << "-----------------------------\n";
     // Call on the architecture library to print information
-    m_archLib->getArchitectureInfo(true);
+    m_archLib->m_getArchitectureInfo(true);
     std::cout << "-----------------------------\n";
 }
 
 void Simulator::executeReset()
 {
-    m_archLib->reset();
+    m_archLib->m_reset();
     std::cout << "Reset CPU state.\n";
 }
 
 void Simulator::executeWatch(std::string variable)
 {
+    std::shared_ptr<VariableInfo> varInfo = std::make_shared<VariableInfo>();
+    if (!m_archLib->m_getVarInfo(variable.c_str(), varInfo.get())) return;
+
     if (!m_config->watches.contains(variable))
     {
-        m_config->watches.insert(variable);
+        m_config->watches[variable] = varInfo;
     }
     std::cout << "Watching variable '" << variable << "'.\n";
+    std::cout << "Bit len = " << varInfo->bitLen << "\n";
 }
 
 void Simulator::executeBreakpoint(size_t lineNum)

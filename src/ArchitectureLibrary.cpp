@@ -41,22 +41,34 @@ bool ArchitectureLibrary::load(const std::string& name)
 
     if (handle == nullptr) return false;
 
-    getArchitectureInfo = (getArchitectureInfoFn)(getFunction("getArchitectureInfo"));
-    if (!getArchitectureInfo)
+    m_getArchitectureInfo = (getArchitectureInfoFn)(getFunction("getArchitectureInfo"));
+    if (!m_getArchitectureInfo)
     {
         std::cerr << "Error getting architecture information function.\n";
         return false;
     }
-    loadProgram = (loadProgramFn)(getFunction("loadProgram"));
-    if (!loadProgram)
+    m_loadProgram = (loadProgramFn)(getFunction("loadProgram"));
+    if (!m_loadProgram)
     {
         std::cerr << "Error getting load program function.\n";
         return false;
     }
-    reset = (resetFn)(getFunction("reset"));
-    if (!reset)
+    m_reset = (resetFn)(getFunction("reset"));
+    if (!m_reset)
     {
         std::cerr << "Error getting reset function.\n";
+        return false;
+    }
+    m_getVarInfo = (getVarInfoFn)(getFunction("getVarInfo"));
+    if (!m_getVarInfo)
+    {
+        std::cerr << "Error getting variable info function.\n";
+        return false;
+    }
+    m_step = (stepFn)(getFunction("step"));
+    if (!m_step)
+    {
+        std::cerr << "Error getting step function.\n";
         return false;
     }
 
