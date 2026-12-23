@@ -6,16 +6,20 @@
 
 #include "ArchitectureAPI.h"
 #include "Instructions.h"
+#include "CPU.h"
 
 using namespace Instructions;
 
 // Currently loaded program
 static Program assembledProgram;
+static CPU cpu;
 
 static ArchitectureInfo archInfo = {
     0,      // Version
     "MCV2"  // Name
 };
+
+// Library exports:
 
 extern "C" ARCH_EXPORT
 ArchitectureInfo* getArchitectureInfo()
@@ -26,6 +30,10 @@ ArchitectureInfo* getArchitectureInfo()
 extern "C" ARCH_EXPORT
 bool loadProgram(const char* programStr)
 {
+    // Reset loaded program struct
+    assembledProgram.instructions.clear();
+    assembledProgram.lineAddresses.clear();
+
     if (programStr == nullptr)
     {
         std::cerr << "Passed nullptr program string to assemble function.\n";
@@ -46,4 +54,10 @@ bool loadProgram(const char* programStr)
     }
 
     return true;
+}
+
+extern "C" ARCH_EXPORT
+void reset()
+{
+    cpu.resetState();
 }

@@ -8,6 +8,8 @@
     #include <dlfcn.h>
 #endif
 
+#include "ArchitectureAPI.h"
+
 /**
  * \brief  Helper class for loading dynamic libraries representing architectures/instruction sets.
  *         Compatible for different host operating systems.
@@ -16,7 +18,6 @@ class ArchitectureLibrary
 {
 public:
     bool load(const std::string& name);
-    void* getFunction(const char* name);
     void unload();
 
     ~ArchitectureLibrary()
@@ -24,7 +25,14 @@ public:
         unload();
     }
 
+    // Loaded functions exported by the library
+    getArchitectureInfoFn getArchitectureInfo;
+    loadProgramFn loadProgram;
+    resetFn reset;
+
 private:
+    void* getFunction(const char* name);
+
 #ifdef _WIN32
     HMODULE handle = nullptr;
 #else

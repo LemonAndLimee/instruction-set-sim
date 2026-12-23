@@ -39,7 +39,28 @@ bool ArchitectureLibrary::load(const std::string& name)
     handle = dlopen(path.c_str(), RTLD_NOW);
 #endif
 
-    return handle != nullptr;
+    if (handle == nullptr) return false;
+
+    getArchitectureInfo = (getArchitectureInfoFn)(getFunction("getArchitectureInfo"));
+    if (!getArchitectureInfo)
+    {
+        std::cerr << "Error getting architecture information function.\n";
+        return false;
+    }
+    loadProgram = (loadProgramFn)(getFunction("loadProgram"));
+    if (!loadProgram)
+    {
+        std::cerr << "Error getting load program function.\n";
+        return false;
+    }
+    reset = (resetFn)(getFunction("reset"));
+    if (!reset)
+    {
+        std::cerr << "Error getting reset function.\n";
+        return false;
+    }
+
+    return true;
 }
 
 /**

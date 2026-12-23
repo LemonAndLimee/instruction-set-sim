@@ -5,6 +5,7 @@
 #include "ArchitectureLibrary.h"
 #include "ArchitectureAPI.h"
 
+
 void printUsage()
 {
     std::cout << "usage: simulator [-h | --help] [-a= | --arch=<architecture>] <assembly file>\n";
@@ -30,27 +31,20 @@ int main(int argc, char** argv)
     if (parseArgs(argc, argv, &archLibName, &assemblyFile) != true) return 1;
 
     ArchitectureLibrary archLib;
-    archLib.load(archLibName);
-
-    auto getArchInfo = (getArchitectureInfoFn)(archLib.getFunction("getArchitectureInfo"));
-    if (!getArchInfo)
+    if (!archLib.load(archLibName))
     {
-        std::cerr << "Error getting architecture information function.\n";
+        std::cerr << "Failed to load architecture library.\n";
         return 1;
     }
-    ArchitectureInfo* archInfo = getArchInfo();
+
+    ArchitectureInfo* archInfo = archLib.getArchitectureInfo();
     std::cout << "Loaded architecture name = " + std::string(archInfo->name) + "\n";
 
-    auto loadProgram = (loadProgramFn)(archLib.getFunction("loadProgram"));
-    if (!loadProgram)
-    {
-        std::cerr << "Error getting load program function.\n";
-        return 1;
-    }
     std::string programString;
     if (!getProgramString(assemblyFile, programString)) return 1;
 
-    if (!loadProgram(programString.c_str())) return 1;
+    if (!archLib.loadProgram(programString.c_str())) return 1;
+    archLib.reset();
     std::cout << "Assembled and loaded program.\n";
 
     return 0;

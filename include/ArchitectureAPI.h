@@ -40,10 +40,11 @@ ARCH_EXPORT bool ARCH_CALL loadProgram(const char* programStr);
 typedef bool (*loadProgramFn)(const char*);
 
 /**
- * \brief  Sets up memories. Sets registers, flags, etc. to startup states. Does not reset
+ * \brief  Resets memories, registers, flags, etc. to default states. Does not reset
  *         currently loaded program.
  */
 ARCH_EXPORT void ARCH_CALL reset();
+typedef void (*resetFn)();
 
 /**
  * \brief  Runs the next instruction.
