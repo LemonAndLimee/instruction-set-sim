@@ -1,7 +1,7 @@
 #include <stdint.h>
 #include <string>
 #include <vector>
-#include <unordered_map>
+#include <memory>
 
 #pragma once
 
@@ -19,6 +19,8 @@ struct Instruction
     uint8_t op2;
     uint8_t op3;
 };
+typedef std::shared_ptr<Instruction> InstructionPtr;
+
 
 #define INSTR_ADDR_LEN 12
 
@@ -27,18 +29,16 @@ struct Instruction
 struct Program
 {
     // List of instructions, where index = instr addr
-    std::vector<Instruction> instructions;
+    std::vector<InstructionPtr> instructions;
     // List of addresses corresponding to each written line (including empty and comments)
     // Instr addr = item at index [line num - 1]
     // This is used for breakpoints
     std::vector<uint16_t> lineAddresses;
 };
 
-
 /**
- * \brief  Converts instruction string and populates output struct. This function should only be
- *         passed valid instruction strings, not comments or labels.
+ * \brief  Converts assembly text file into program representation.
  */
-bool decodeInstructionString(std::string string, Instruction& instruction);
+bool assembleProgram(std::vector<std::string> lineStrings, Program& program);
 
 }

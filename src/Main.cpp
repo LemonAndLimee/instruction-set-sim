@@ -41,18 +41,17 @@ int main(int argc, char** argv)
     ArchitectureInfo* archInfo = getArchInfo();
     std::cout << "Loaded architecture name = " + std::string(archInfo->name) + "\n";
 
-    auto assemble = (assembleFn)(archLib.getFunction("assemble"));
-    if (!assemble)
+    auto loadProgram = (loadProgramFn)(archLib.getFunction("loadProgram"));
+    if (!loadProgram)
     {
-        std::cerr << "Error getting assemble function.\n";
+        std::cerr << "Error getting load program function.\n";
         return 1;
     }
     std::string programString;
     if (!getProgramString(assemblyFile, programString)) return 1;
 
-    std::cout << "Assembling...\n";
-    AssemblyResult assemblyResult;
-    assemble(programString.c_str(), &assemblyResult);
+    if (!loadProgram(programString.c_str())) return 1;
+    std::cout << "Assembled and loaded program.\n";
 
     return 0;
 }

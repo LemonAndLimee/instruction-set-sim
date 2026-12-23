@@ -2,8 +2,15 @@
 #include <iostream>
 #include <sstream>
 #include <vector>
+#include <stdio.h>
 
 #include "ArchitectureAPI.h"
+#include "Instructions.h"
+
+using namespace Instructions;
+
+// Currently loaded program
+static Program assembledProgram;
 
 static ArchitectureInfo archInfo = {
     0,      // Version
@@ -17,27 +24,26 @@ ArchitectureInfo* getArchitectureInfo()
 }
 
 extern "C" ARCH_EXPORT
-void assemble(const char* program, AssemblyResult* result)
+bool loadProgram(const char* programStr)
 {
-    if (result == nullptr)
-    {
-        std::cerr << "Passed nullptr result struct to assemble function.\n";
-        return;
-    }
-    else if (program == nullptr)
+    if (programStr == nullptr)
     {
         std::cerr << "Passed nullptr program string to assemble function.\n";
-        result->result = false;
-        return;
+        return false;
     }
     std::string line;
-    std::istringstream stream(program);
+    std::istringstream stream(programStr);
     std::vector<std::string> lines;
-
     while (std::getline(stream, line))
     {
         lines.push_back(line);
     }
 
-    std::cout << lines.size();
+    if (!assembleProgram(lines, assembledProgram))
+    {
+        std::cerr << "Failed to assemble program.\n";
+        return false;
+    }
+
+    return true;
 }

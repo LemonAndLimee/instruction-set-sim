@@ -17,13 +17,6 @@ struct ArchitectureInfo
     const char* name;
 };
 
-// Result of assembling a program string into architecture-specific program representation
-struct AssemblyResult
-{
-    bool result;
-    void* program;
-};
-
 // Result of an instruction execution
 struct ExecutionResult
 {
@@ -40,18 +33,17 @@ ARCH_EXPORT ArchitectureInfo* ARCH_CALL getArchitectureInfo();
 typedef ArchitectureInfo* (*getArchitectureInfoFn)();
 
 /**
- * \brief  Assembles program string into architecture-specific form. Handles bit lengths,
- *         labels, instruction syntax, etc. Outputs struct containing result code and pointer
- *         to program.
+ * \brief  Loads and assembles program string into architecture-specific form.
+ *         Handles bit lengths, labels, instruction syntax, etc. Returns success status.
  */
-ARCH_EXPORT void ARCH_CALL assemble(const char* program, AssemblyResult* result);
-typedef void (*assembleFn)(const char*, AssemblyResult*);
+ARCH_EXPORT bool ARCH_CALL loadProgram(const char* programStr);
+typedef bool (*loadProgramFn)(const char*);
 
 /**
- * \brief  Sets up memories and loads program of instructions. Sets registers, flags, etc. to
- *         startup states.
+ * \brief  Sets up memories. Sets registers, flags, etc. to startup states. Does not reset
+ *         currently loaded program.
  */
-ARCH_EXPORT void ARCH_CALL initialise(void* program);
+ARCH_EXPORT void ARCH_CALL reset();
 
 /**
  * \brief  Runs the next instruction.
