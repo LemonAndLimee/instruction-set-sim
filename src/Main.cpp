@@ -3,7 +3,7 @@
 #include <fstream>
 
 #include "ArchitectureLibrary.h"
-#include "UI.h"
+#include "Commands.h"
 
 void printUsage()
 {
@@ -45,7 +45,7 @@ int main(int argc, char** argv)
     std::cout << "Setup complete, awaiting user input...\n";
     std::cout << "-----------------------------\n";
     // Main program loop
-    UI::commandLoop(archLib);
+    Commands::commandLoop(archLib);
     return 0;
 }
 

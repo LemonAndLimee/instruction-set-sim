@@ -4,7 +4,7 @@
 
 #pragma once
 
-namespace UI
+namespace Commands
 {
 
 /**

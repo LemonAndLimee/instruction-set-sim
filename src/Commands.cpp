@@ -1,6 +1,6 @@
 #include <iostream>
 
-#include "UI.h"
+#include "Commands.h"
 
 // Currently loaded architecture library
 static std::shared_ptr<ArchitectureLibrary> archLib;
@@ -16,7 +16,7 @@ static void executeHelp();
 static void executeInfo();
 static void executeReset();
 
-void UI::commandLoop(std::shared_ptr<ArchitectureLibrary> lib)
+void Commands::commandLoop(std::shared_ptr<ArchitectureLibrary> lib)
 {
     archLib = lib;
     std::string commandStr;
