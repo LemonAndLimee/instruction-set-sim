@@ -22,6 +22,7 @@ private:
     void executeReset();
     void executeWatch(std::string variable);
     void executeBreakpoint(size_t lineNum);
+    void executeStep();
 
     std::shared_ptr<ArchitectureLibrary> m_archLib;
     std::vector<std::string> m_programLines;

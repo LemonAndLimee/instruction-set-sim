@@ -1,4 +1,6 @@
 #include <iostream>
+#include <iomanip>
+#include <sstream>
 
 #include "Simulator.h"
 
@@ -65,6 +67,7 @@ void Simulator::runCommand(std::string commandStr)
         }
         executeBreakpoint(lineNum);
     }
+    else if (commandStr == "step") executeStep();
     else
     {
         std::cerr << "Unknown command '" + commandStr + "'\n";
@@ -114,7 +117,6 @@ void Simulator::executeWatch(std::string variable)
         m_config->watches[variable] = varInfo;
     }
     std::cout << "Watching variable '" << variable << "'.\n";
-    std::cout << "Bit len = " << varInfo->bitLen << "\n";
 }
 
 void Simulator::executeBreakpoint(size_t lineNum)
@@ -135,4 +137,68 @@ void Simulator::executeBreakpoint(size_t lineNum)
         m_config->breakpoints.insert(lineNum);
         std::cout << "Breakpoint added on line " << lineNum << ".\n";
     }
+}
+
+/**
+ * \brief  Gets variable in string form, interpreting the pointer based on the
+ *         stated bit length. Pads string with spaces until it reaches the stringLen
+ *         argument. If hex is true, formats as hex digits; else, as decimal.
+ */
+static std::string getVarString(
+    std::shared_ptr<VariableInfo> info, size_t stringLen, bool inHex
+)
+{
+    std::stringstream ss;
+    // Currently the only supported bit lens are 8, 16, 32
+    if (info->bitLen == 8)
+    {
+        uint8_t* valuePtr = (uint8_t*)(info->pointer);
+        uint8_t value = *valuePtr;
+        if (inHex) ss << "0x" << std::hex << std::setw(2) << std::setfill('0') << (int)value;
+        else ss << std::dec << (int)value;
+    }
+    else if (info->bitLen == 16)
+    {
+        uint16_t* valuePtr = (uint16_t*)(info->pointer);
+        uint16_t value = *valuePtr;
+        if (inHex) ss << "0x" << std::hex << std::setw(4) << std::setfill('0') << (int)value;
+        else ss << std::dec << (int)value;
+    }
+    else if (info->bitLen == 32)
+    {
+        uint32_t* valuePtr = (uint32_t*)(info->pointer);
+        uint32_t value = *valuePtr;
+        if (inHex) ss << "0x" << std::hex << std::setw(8) << std::setfill('0') << (int)value;
+        else ss << std::dec << (int)value;
+    }
+
+    std::string string = ss.str();
+    while (string.size() < stringLen) string = string + " ";
+    return string;
+}
+
+void Simulator::executeStep()
+{
+    std::cout << "-----------------------------\n";
+    m_archLib->m_step();
+    // Print watched vars
+    for (auto watch : m_config->watches)
+    {
+        std::string var = watch.first + ":";
+        // Pad var name string to 15 chars
+        while (var.size() < 15) var = var + " ";
+    
+        std::shared_ptr<VariableInfo> info = watch.second;
+        // Print as var name:    hex value    decimal value
+        std::cout << var << "    ";
+        // Pad hex value strings to 10 chars
+        std::cout << getVarString(info, 10, true);
+        std::cout << "    ";
+        // Don't need to pad decimal strings since there is nothing after
+        std::cout << getVarString(info, 0, false);
+        std::cout << "\n";
+
+        *(uint8_t*)(info->pointer) = 1;
+    }
+    std::cout << "-----------------------------\n";
 }

@@ -61,7 +61,8 @@ ARCH_EXPORT bool ARCH_CALL getVarInfo(const char* variable, VariableInfo* info);
 typedef bool (*getVarInfoFn)(const char*, VariableInfo*);
 
 /**
- * \brief  Runs the next instruction.
+ * \brief  Runs the next instruction. Returns true for a successful instruction
+ *         execution, and false for error or a no-op to stop the program.
  */
 ARCH_EXPORT bool ARCH_CALL step();
 typedef bool (*stepFn)();
