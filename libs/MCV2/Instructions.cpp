@@ -13,6 +13,59 @@ static std::unordered_map<std::string, uint16_t> labelAddresses;
 // a label may not be known yet.
 static std::unordered_map<std::string, std::vector<InstructionPtr>> labelUses;
 
+// Opcode strings to their numeric representations
+static const std::unordered_map<std::string, uint8_t> opcodes = {
+    {"HLT",  0},
+    {"ADD",  1},
+    {"ADDI", 2},
+    {"SUB",  3},
+    {"AND",  4},
+    {"OR",   5},
+    {"NAND", 6},
+    {"NOR",  7},
+    {"XOR",  8},
+    {"NOT",  9},
+    {"RS",   10},
+    {"LS",   11},
+    {"CMP",  12},
+    {"LD",   13},
+    {"LDI",  14},
+    {"STR",  15},
+    {"BRU",  16},
+    {"BRE",  17},
+    {"BRNE", 18},
+    {"BRGE", 19},
+    {"BRLT", 20},
+    {"CALL", 21},
+    {"RETN", 22},
+    {"PTW",  23},
+    {"PTR",  24},
+};
+
+std::string Instructions::Instruction::getOpcodeString()
+{
+    std::string string;
+    // Find opcode string
+    for (auto pair : opcodes)
+    {
+        if (pair.second == opcode)
+        {
+            string = pair.first;
+            return string;
+        }
+    }
+    std::cerr << "Unknown opcode " << (int)opcode << "\n";
+    return string;
+}
+
+std::string Instructions::Instruction::getPrettyString()
+{
+    std::string string = getOpcodeString();
+    string = (string + " " + std::to_string((int)op1) + " " + std::to_string((int)op2)
+              + " " + std::to_string((int)op3));
+    return string;
+}
+
 /**
  * \brief  Converts instruction string and populates output struct. This function should only be
  *         passed valid instruction strings, not comments or labels.
@@ -86,35 +139,6 @@ bool Instructions::assembleProgram(std::vector<std::string> lineStrings, Program
 
     return true;
 }
-
-// Opcode strings to their numeric representations
-static const std::unordered_map<std::string, uint8_t> opcodes = {
-    {"HLT",  0},
-    {"ADD",  1},
-    {"ADDI", 2},
-    {"SUB",  3},
-    {"AND",  4},
-    {"OR",   5},
-    {"NAND", 6},
-    {"NOR",  7},
-    {"XOR",  8},
-    {"NOT",  9},
-    {"RS",   10},
-    {"LS",   11},
-    {"CMP",  12},
-    {"LD",   13},
-    {"LDI",  14},
-    {"STR",  15},
-    {"BRU",  16},
-    {"BRE",  17},
-    {"BRNE", 18},
-    {"BRGE", 19},
-    {"BRLT", 20},
-    {"CALL", 21},
-    {"RETN", 22},
-    {"PTW",  23},
-    {"PTR",  24},
-};
 
 enum OperandType
 {
@@ -253,4 +277,25 @@ static bool decodeInstructionString(std::string string, uint16_t addr, Instructi
     }
 
     return true;
+}
+
+uint32_t Instructions::instructionToCompact(InstructionPtr instruction)
+{
+    uint32_t compact = (
+        ((instruction->opcode & 0b111111) << 12)
+        | ((instruction->op1 & 0xF) << 8)
+        | ((instruction->op2 & 0xF) << 4)
+        | (instruction->op3 & 0xF)
+    );
+    return compact;
+}
+
+InstructionPtr Instructions::compactToInstruction(uint32_t compact)
+{
+    InstructionPtr instruction = std::make_shared<Instruction>();
+    instruction->opcode = (compact >> 12) & 0b111111;
+    instruction->op1 = (compact >> 8) & 0xF;
+    instruction->op2 = (compact >> 4) & 0xF;
+    instruction->op3 = compact & 0xF;
+    return instruction;
 }

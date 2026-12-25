@@ -197,8 +197,6 @@ void Simulator::executeStep()
         // Don't need to pad decimal strings since there is nothing after
         std::cout << getVarString(info, 0, false);
         std::cout << "\n";
-
-        *(uint8_t*)(info->pointer) = 1;
     }
     std::cout << "-----------------------------\n";
 }

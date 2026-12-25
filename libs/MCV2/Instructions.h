@@ -18,6 +18,9 @@ struct Instruction
     uint8_t op1;
     uint8_t op2;
     uint8_t op3;
+
+    std::string getOpcodeString();
+    std::string getPrettyString();
 };
 typedef std::shared_ptr<Instruction> InstructionPtr;
 
@@ -40,5 +43,14 @@ struct Program
  * \brief  Converts assembly text file into program representation.
  */
 bool assembleProgram(std::vector<std::string> lineStrings, Program& program);
+
+/**
+ * \brief  Converts instruction struct into 18-bit compact form, as it would be stored in RAM.
+ */
+uint32_t instructionToCompact(InstructionPtr instruction);
+/**
+ * \brief  Converts compact 18-bit instruction to struct with easily accessible opcode, operands.
+ */
+InstructionPtr compactToInstruction(uint32_t compact);
 
 }

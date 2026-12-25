@@ -1,6 +1,9 @@
 #include <stdint.h>
 #include <memory>
 
+#include "Instructions.h"
+using namespace Instructions;
+
 #pragma once
 
 // 16 registers, although reg 0 is not used, and is instead used as a 0 register
@@ -40,17 +43,9 @@ struct CPU
 
     // 12-bit instruction addresses
     uint16_t stack[STACK_DEPTH];
+    size_t currentStackLen;
 
-    void resetState()
-    {
-        programCounter = 0;
-        nextProgramCounter = 0;
-        zeroFlag = 0;
-        carryFlag = 0;
-        memset(registers, 0, NUM_REGS);
-        memset(instrRam, 0, INSTR_RAM_LEN);
-        memset(dataRam, 0, DATA_RAM_LEN);
-        memset(ports, 0, PORTS_LEN);
-        memset(stack, 0, STACK_DEPTH);
-    }
+    void resetState();
+    void loadInstrBlock(std::vector<InstructionPtr>& instructions, uint8_t blockIndex);
+    void executeInstruction(InstructionPtr instruction);
 };

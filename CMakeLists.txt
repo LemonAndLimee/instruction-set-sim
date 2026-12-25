@@ -22,6 +22,7 @@ add_library(MCV2 MODULE
     libs/MCV2/MCV2.cpp
     libs/MCV2/Instructions.cpp
     libs/MCV2/Utility.cpp
+    libs/MCV2/CPU.cpp
 )
 target_include_directories(MCV2
     PRIVATE include

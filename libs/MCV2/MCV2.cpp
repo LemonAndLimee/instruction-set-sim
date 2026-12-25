@@ -80,6 +80,8 @@ extern "C" ARCH_EXPORT
 void reset()
 {
     cpu.resetState();
+    // Load first block of instructions into RAM ready for execution
+    cpu.loadInstrBlock(assembledProgram.instructions, 0);
 }
 
 extern "C" ARCH_EXPORT
@@ -205,6 +207,39 @@ bool getVarInfo(const char* variable, VariableInfo* info)
 extern "C" ARCH_EXPORT
 bool step()
 {
-    std::cout << "TODO: step\n";
+    // Set PC = next PC
+    // If next PC is in a new block, we need to "load" a block of instructions into RAM.
+    uint8_t currentBlock = (cpu.programCounter & 0xFF0) >> 4;
+    uint8_t nextBlock = (cpu.nextProgramCounter & 0xFF0) >> 4;
+    if (nextBlock != currentBlock)
+    {
+        // Load to RAM
+        cpu.loadInstrBlock(assembledProgram.instructions, nextBlock);
+    }
+    cpu.programCounter = cpu.nextProgramCounter;
+    printf("PC = 0x%04x    %d\n", cpu.programCounter, cpu.programCounter);
+    // Get current instruction and print
+    uint32_t compactInstr = cpu.instrRam[cpu.programCounter & 0xF];
+    InstructionPtr instruction = compactToInstruction(compactInstr);
+    std::cout << "Current instr = " << instruction->getPrettyString();
+    printf(
+        "    (%d %d %d %d)    (0x%05x)\n",
+        instruction->opcode, instruction->op1, instruction->op2, instruction->op3, compactInstr
+    );
+
+    // Decode opcode and call relevant instruction function
+    // If opcode is HLT, return false
+    if (instruction->opcode == 0) return false;
+
+    try
+    {
+        cpu.executeInstruction(instruction);
+    }
+    catch (const std::exception& e)
+    {
+        std::cerr << "Error executing instruction. Stopping...\n";
+        return false;
+    }
+
     return true;
 }
