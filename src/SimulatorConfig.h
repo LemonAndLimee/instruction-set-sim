@@ -1,5 +1,5 @@
 #include <unordered_set>
-#include <unordered_map>
+#include <map>
 #include <memory>
 #include <string>
 
@@ -13,7 +13,7 @@ struct SimulatorConfig
 {
     // Watched variables, in string form, mapped to info structs used to keep track of/display
     // their values.
-    std::unordered_map<std::string, std::shared_ptr<VariableInfo>> watches;
+    std::map<std::string, std::shared_ptr<VariableInfo>> watches;
     // Breakpoint line numbers
     std::unordered_set<size_t> breakpoints;
 };
