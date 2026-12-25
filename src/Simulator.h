@@ -34,4 +34,6 @@ private:
     std::unique_ptr<SimulatorConfig> m_config;
 
     size_t m_currentLineNum;
+    bool m_isHalted; // Is the program in a halt state?
+    size_t m_cycleCount;
 };

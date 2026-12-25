@@ -16,6 +16,8 @@ Simulator::Simulator(
     m_config = std::make_unique<SimulatorConfig>();
 
     m_currentLineNum = 1;
+    m_isHalted = false;
+    m_cycleCount = 0;
 }
 
 /**
@@ -123,6 +125,8 @@ void Simulator::executeReset()
 {
     m_archLib->m_reset();
     m_currentLineNum = 1;
+    m_isHalted = false;
+    m_cycleCount = 0;
     std::cout << "Reset CPU state.\n";
 }
 
@@ -201,8 +205,9 @@ static std::string getVarString(
 // there was a halt operation or an error
 ExecutionResult Simulator::executeStep()
 {
+    if (!m_isHalted) m_cycleCount++;
     std::cout << "-----------------------------\n";
-    std::cout << "Line " << m_currentLineNum << "\n";
+    std::cout << "Line " << m_currentLineNum << ": " << m_cycleCount << " cycles\n";
     ExecutionResult result = m_archLib->m_step();
     // Print watched vars
     for (auto watch : m_config->watches)
@@ -223,6 +228,7 @@ ExecutionResult Simulator::executeStep()
     }
     std::cout << "-----------------------------\n";
     if (result.status == true) m_currentLineNum = result.nextLineNum;
+    else m_isHalted = true;
     return result;
 }
 
