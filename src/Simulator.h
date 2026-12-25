@@ -9,7 +9,9 @@
 class Simulator
 {
 public:
-    Simulator(std::shared_ptr<ArchitectureLibrary> lib, std::vector<std::string>& programLines);
+    Simulator(std::shared_ptr<ArchitectureLibrary> lib,
+              std::vector<std::string>& programLines,
+              std::vector<uint16_t>& lineAddrs);
 
     void commandLoop();
 
@@ -22,9 +24,13 @@ private:
     void executeReset();
     void executeWatch(std::string variable);
     void executeBreakpoint(size_t lineNum);
-    void executeStep();
+    ExecutionResult executeStep();
+    void executeRun();
 
     std::shared_ptr<ArchitectureLibrary> m_archLib;
     std::vector<std::string> m_programLines;
+    std::vector<uint16_t> m_lineAddrs;
     std::unique_ptr<SimulatorConfig> m_config;
+
+    size_t m_currentLineNum;
 };

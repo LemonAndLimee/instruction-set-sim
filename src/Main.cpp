@@ -41,14 +41,17 @@ int main(int argc, char** argv)
     std::vector<std::string> lines;
     if (!getProgramString(assemblyFile, programString, lines)) return 1;
 
-    if (!archLib->m_loadProgram(programString.c_str())) return 1;
+    AssemblyResult assemblyResult = archLib->m_loadProgram(programString.c_str());
+    if (assemblyResult.status == false) return 1;
     archLib->m_reset();
     std::cout << "Assembled and loaded program.\n";
     std::cout << "Setup complete, awaiting user input...\n";
     std::cout << "-----------------------------\n";
 
     // Main program loop
-    std::unique_ptr<Simulator> simulator = std::make_unique<Simulator>(archLib, lines);
+    std::vector<uint16_t> lineAddrs;
+    lineAddrs.assign(assemblyResult.lineNumAddrs, assemblyResult.lineNumAddrs + lines.size());
+    std::unique_ptr<Simulator> simulator = std::make_unique<Simulator>(archLib, lines, lineAddrs);
     simulator->commandLoop();
     return 0;
 }

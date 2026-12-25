@@ -4,11 +4,17 @@
 
 #include "Simulator.h"
 
-Simulator::Simulator(std::shared_ptr<ArchitectureLibrary> lib, std::vector<std::string>& programLines)
+Simulator::Simulator(
+    std::shared_ptr<ArchitectureLibrary> lib, std::vector<std::string>& programLines,
+    std::vector<uint16_t>& lineAddrs
+)
 {
     m_archLib = lib;
     m_programLines = programLines;
+    m_lineAddrs = lineAddrs;
     m_config = std::make_unique<SimulatorConfig>();
+
+    m_currentLineNum = 1;
 }
 
 /**
@@ -68,6 +74,7 @@ void Simulator::runCommand(std::string commandStr)
         executeBreakpoint(lineNum);
     }
     else if (commandStr == "step") executeStep();
+    else if (commandStr == "run") executeRun();
     else
     {
         std::cerr << "Unknown command '" + commandStr + "'\n";
@@ -104,6 +111,7 @@ void Simulator::executeInfo()
 void Simulator::executeReset()
 {
     m_archLib->m_reset();
+    m_currentLineNum = 1;
     std::cout << "Reset CPU state.\n";
 }
 
@@ -121,20 +129,21 @@ void Simulator::executeWatch(std::string variable)
 
 void Simulator::executeBreakpoint(size_t lineNum)
 {
-    if (m_config->breakpoints.contains(lineNum))
+    if (lineNum <= 0 || lineNum > m_lineAddrs.size())
     {
-        m_config->breakpoints.erase(lineNum);
+        std::cerr << "Out of range line num for breakpoint: " << lineNum << "\n";
+        return;
+    }
+    uint16_t breakpointAddr = m_lineAddrs[lineNum-1];
+
+    if (m_config->breakpointAddresses.contains(breakpointAddr))
+    {
+        m_config->breakpointAddresses.erase(breakpointAddr);
         std::cout << "Removed breakpoint on line " << lineNum << ".\n";
     }
     else
     {
-        // Line numbers start at 1
-        if (lineNum <= 0 || lineNum > m_programLines.size())
-        {
-            std::cerr << "Line number out of range.\n";
-            return;
-        }
-        m_config->breakpoints.insert(lineNum);
+        m_config->breakpointAddresses.insert(breakpointAddr);
         std::cout << "Breakpoint added on line " << lineNum << ".\n";
     }
 }
@@ -177,10 +186,13 @@ static std::string getVarString(
     return string;
 }
 
-void Simulator::executeStep()
+// Returns true if there are more instructions to execute, or false if
+// there was a halt operation or an error
+ExecutionResult Simulator::executeStep()
 {
     std::cout << "-----------------------------\n";
-    m_archLib->m_step();
+    std::cout << "Line " << m_currentLineNum << "\n";
+    ExecutionResult result = m_archLib->m_step();
     // Print watched vars
     for (auto watch : m_config->watches)
     {
@@ -199,4 +211,17 @@ void Simulator::executeStep()
         std::cout << "\n";
     }
     std::cout << "-----------------------------\n";
+    if (result.status == true) m_currentLineNum = result.nextLineNum;
+    return result;
+}
+
+void Simulator::executeRun()
+{
+    while (true)
+    {
+        ExecutionResult result = executeStep();
+        if (result.status == false) break;
+        uint16_t nextAddr = m_lineAddrs[result.nextLineNum-1];
+        if (m_config->breakpointAddresses.contains(nextAddr)) break;
+    }
 }

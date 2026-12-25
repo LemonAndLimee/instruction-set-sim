@@ -48,8 +48,9 @@ ArchitectureInfo* getArchitectureInfo(bool print)
 }
 
 extern "C" ARCH_EXPORT
-bool loadProgram(const char* programStr)
+AssemblyResult loadProgram(const char* programStr)
 {
+    AssemblyResult result;
     // Reset loaded program struct
     assembledProgram.instructions.clear();
     assembledProgram.lineAddresses.clear();
@@ -57,7 +58,8 @@ bool loadProgram(const char* programStr)
     if (programStr == nullptr)
     {
         std::cerr << "Passed nullptr program string to assemble function.\n";
-        return false;
+        result.status = false;
+        return result;
     }
     std::string line;
     std::istringstream stream(programStr);
@@ -70,10 +72,13 @@ bool loadProgram(const char* programStr)
     if (!assembleProgram(lines, assembledProgram))
     {
         std::cerr << "Failed to assemble program.\n";
-        return false;
+        result.status = false;
+        return result;
     }
 
-    return true;
+    result.status = true;
+    result.lineNumAddrs = assembledProgram.lineAddresses.data();
+    return result;
 }
 
 extern "C" ARCH_EXPORT
@@ -205,8 +210,9 @@ bool getVarInfo(const char* variable, VariableInfo* info)
 }
 
 extern "C" ARCH_EXPORT
-bool step()
+ExecutionResult step()
 {
+    ExecutionResult result;
     // Set PC = next PC
     // If next PC is in a new block, we need to "load" a block of instructions into RAM.
     uint8_t currentBlock = (cpu.programCounter & 0xFF0) >> 4;
@@ -229,7 +235,11 @@ bool step()
 
     // Decode opcode and call relevant instruction function
     // If opcode is HLT, return false
-    if (instruction->opcode == 0) return false;
+    if (instruction->opcode == 0)
+    {
+        result.status = false;
+        return result;
+    }
 
     try
     {
@@ -238,8 +248,24 @@ bool step()
     catch (const std::exception& e)
     {
         std::cerr << "Error executing instruction. Stopping...\n";
-        return false;
+        result.status = false;
+        return result;
     }
 
-    return true;
+    result.status = true;
+    // Derive next line number from next PC
+    uint16_t nextPc = cpu.nextProgramCounter;
+    // Work through list backwards because the one instr can map to several lines,
+    // but the latest line will have the actual instruction on it.
+    for (size_t i = assembledProgram.lineAddresses.size() - 1; i >= 0; i--) 
+    {
+        if (assembledProgram.lineAddresses[i] == nextPc)
+        {
+            result.nextLineNum = i+1;
+            return result;
+        }
+    }
+    // If we've reached here, we couldn't find the line number
+    std::cerr << "Couldn't find the line number for addr " << nextPc << "\n";
+    return result;
 }

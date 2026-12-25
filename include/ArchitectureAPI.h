@@ -17,6 +17,14 @@ struct ArchitectureInfo
     const char* name;
 };
 
+struct AssemblyResult
+{
+    bool status;
+    // Array of instruction addresses corresponding to line numbers.
+    // Corresponding addr = array[line num - 1]
+    uint16_t* lineNumAddrs;
+};
+
 struct VariableInfo
 {
     void* pointer;
@@ -25,6 +33,16 @@ struct VariableInfo
     // Expected to be a multiple of 8 and power of 2, e.g. 8, 16, 32, ..., to
     // correspond to uint8_t, uint16_t, etc...
     size_t bitLen;
+};
+
+// Result of a single instruction execution.
+struct ExecutionResult
+{
+    // True if successful, false to stop execution if error or halt
+    bool status;
+    // The next line number, derived from the next PC value. Used to
+    // stop in case of breakpoints.
+    size_t nextLineNum;
 };
 
 extern "C"
@@ -41,8 +59,8 @@ typedef ArchitectureInfo* (*getArchitectureInfoFn)(bool);
  * \brief  Loads and assembles program string into architecture-specific form.
  *         Handles bit lengths, labels, instruction syntax, etc. Returns success status.
  */
-ARCH_EXPORT bool ARCH_CALL loadProgram(const char* programStr);
-typedef bool (*loadProgramFn)(const char*);
+ARCH_EXPORT AssemblyResult ARCH_CALL loadProgram(const char* programStr);
+typedef AssemblyResult (*loadProgramFn)(const char*);
 
 /**
  * \brief  Resets memories, registers, flags, etc. to default states. Does not reset
@@ -64,6 +82,6 @@ typedef bool (*getVarInfoFn)(const char*, VariableInfo*);
  * \brief  Runs the next instruction. Returns true for a successful instruction
  *         execution, and false for error or a no-op to stop the program.
  */
-ARCH_EXPORT bool ARCH_CALL step();
-typedef bool (*stepFn)();
+ARCH_EXPORT ExecutionResult ARCH_CALL step();
+typedef ExecutionResult (*stepFn)();
 }
