@@ -94,7 +94,18 @@ bool parseArgs(int argc, char** argv, std::string* libName, std::string* asmFile
             return false;
         }
     }
-    if (arch.empty() || argc == 1)
+
+    if (argc == 2)
+    {
+        std::string argStr = argv[1];
+        if (!(argStr == "-h" || argStr == "--help"))
+        {
+            std::cerr << "Invalid argument count.\n";
+        }
+        printUsage();
+        return false;
+    }
+    else if (arch.empty() || argc < 2)
     {
         std::cerr << "Invalid arguments / argument count.\n";
         printUsage();
