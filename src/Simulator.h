@@ -26,6 +26,7 @@ private:
     void executeBreakpoint(size_t lineNum);
     ExecutionResult executeStep();
     void executeRun();
+    void executeScript(std::string script);
 
     std::shared_ptr<ArchitectureLibrary> m_archLib;
     std::vector<std::string> m_programLines;

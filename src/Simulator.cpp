@@ -1,6 +1,7 @@
 #include <iostream>
 #include <iomanip>
 #include <sstream>
+#include <fstream>
 
 #include "Simulator.h"
 
@@ -75,6 +76,16 @@ void Simulator::runCommand(std::string commandStr)
     }
     else if (commandStr == "step") executeStep();
     else if (commandStr == "run") executeRun();
+    else if (commandStr.starts_with("script"))
+    {
+        if (commandStr.size() < 7)
+        {
+            std::cerr << "Script command must be called with a file path. For usage, run 'help'\n";
+            return;
+        }
+        std::string script = commandStr.substr(7);
+        executeScript(script);
+    }
     else
     {
         std::cerr << "Unknown command '" + commandStr + "'\n";
@@ -223,5 +234,31 @@ void Simulator::executeRun()
         if (result.status == false) break;
         uint16_t nextAddr = m_lineAddrs[result.nextLineNum-1];
         if (m_config->breakpointAddresses.contains(nextAddr)) break;
+    }
+}
+
+void Simulator::executeScript(std::string script)
+{
+    std::ifstream file(script);
+    if (!file.is_open())
+    {
+        std::cerr << "Error opening file '" + script + "'.\n";
+        return;
+    }
+
+    std::vector<std::string> scriptLines;
+    std::string line;
+    while (std::getline(file, line))
+    {
+        if (line.size() > 0)
+        {
+            if (line[0] != '#') scriptLines.push_back(line);
+        }
+    }
+    file.close();
+
+    for (std::string command : scriptLines)
+    {
+        runCommand(command);
     }
 }
