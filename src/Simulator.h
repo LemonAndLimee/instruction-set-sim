@@ -16,7 +16,7 @@ public:
     void commandLoop();
 
 private:
-    void runCommand(std::string commandStr);
+    bool runCommand(std::string commandStr);
 
     // UI commands:
     void executeHelp();
@@ -26,7 +26,7 @@ private:
     void executeBreakpoint(size_t lineNum);
     ExecutionResult executeStep();
     void executeRun();
-    void executeScript(std::string script);
+    bool executeScript(std::string script);
     void executeWrite(std::string variable, int value);
     void executeRead(std::string variable, std::string outFile);
 

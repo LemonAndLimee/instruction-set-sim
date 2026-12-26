@@ -30,19 +30,20 @@ void Simulator::commandLoop()
     while (true)
     {
         std::getline(std::cin, commandStr);
-        // Exit is a special case as it breaks the loop to exit the program
-        if (commandStr == "exit") break;
-        // Otherwise, process and run the command
-        runCommand(commandStr);
+        // If false is returned, break the loop to exit the program.
+        bool continueLoop = runCommand(commandStr);
+        if (!continueLoop) break;
     }
 }
 
 /**
  * \brief  Executes command string. If string is not valid command, an error message is
- *         printed (nothing needs returning as the command loop will continue).
+ *         printed (nothing needs returning as the command loop will continue). Returns true
+ *         to keep running command loop, or false to exit the program.
  */
-void Simulator::runCommand(std::string commandStr)
+bool Simulator::runCommand(std::string commandStr)
 {
+    if (commandStr == "exit") return false;
     if (commandStr == "help") executeHelp();
     else if (commandStr == "info") executeInfo();
     else if (commandStr == "reset") executeReset();
@@ -51,7 +52,7 @@ void Simulator::runCommand(std::string commandStr)
         if (commandStr.size() < 6)
         {
             std::cerr << "Watch command must be called with a variable. For usage, run 'help'\n";
-            return;
+            return true;
         }
         std::string varString = commandStr.substr(6);
         executeWatch(varString);
@@ -61,7 +62,7 @@ void Simulator::runCommand(std::string commandStr)
         if (commandStr.size() < 11)
         {
             std::cerr << "Breakpoint command must be called with a variable. For usage, run 'help'\n";
-            return;
+            return true;
         }
         std::string lineNumStr = commandStr.substr(11);
         size_t lineNum;
@@ -72,7 +73,7 @@ void Simulator::runCommand(std::string commandStr)
         catch(const std::exception& e)
         {
             std::cerr << "Could not convert '" << lineNumStr << "' to int.\n";
-            return;
+            return true;
         }
         executeBreakpoint(lineNum);
     }
@@ -83,24 +84,25 @@ void Simulator::runCommand(std::string commandStr)
         if (commandStr.size() < 7)
         {
             std::cerr << "Script command must be called with a file path. For usage, run 'help'\n";
-            return;
+            return true;
         }
         std::string script = commandStr.substr(7);
-        executeScript(script);
+        bool continueProgram = executeScript(script);
+        return continueProgram;
     }
     else if (commandStr.starts_with("write"))
     {
         if (commandStr.size() < 6)
         {
             std::cerr << "Write command must be called with arguments. For usage, run 'help'\n";
-            return;
+            return true;
         }
         std::string argStr = commandStr.substr(6);
         size_t spaceIndex = argStr.find(" ");
         if (spaceIndex == std::string::npos)
         {
             std::cerr << "Must provide two arguments. For usage, run 'help'\n";
-            return;
+            return true;
         }
 
         std::string varString = argStr.substr(0, spaceIndex);
@@ -112,14 +114,14 @@ void Simulator::runCommand(std::string commandStr)
         if (commandStr.size() < 5)
         {
             std::cerr << "Read command must be called with arguments. For usage, run 'help'\n";
-            return;
+            return true;
         }
         std::string argStr = commandStr.substr(5);
         size_t spaceIndex = argStr.find(" ");
         if (spaceIndex == std::string::npos)
         {
             std::cerr << "Must provide two arguments. For usage, run 'help'\n";
-            return;
+            return true;
         }
 
         std::string varString = argStr.substr(0, spaceIndex);
@@ -130,6 +132,7 @@ void Simulator::runCommand(std::string commandStr)
     {
         std::cerr << "Unknown command '" + commandStr + "'\n";
     }
+    return true;
 }
 
 void Simulator::executeHelp()
@@ -298,13 +301,14 @@ void Simulator::executeRun()
     }
 }
 
-void Simulator::executeScript(std::string script)
+// Returns false if any of the script's commands call to exit the program
+bool Simulator::executeScript(std::string script)
 {
     std::ifstream file(script);
     if (!file.is_open())
     {
         std::cerr << "Error opening file '" + script + "'.\n";
-        return;
+        return true;
     }
 
     std::vector<std::string> scriptLines;
@@ -320,8 +324,10 @@ void Simulator::executeScript(std::string script)
 
     for (std::string command : scriptLines)
     {
-        runCommand(command);
+        bool continueProgram = runCommand(command);
+        if (!continueProgram) return false;
     }
+    return true;
 }
 
 void Simulator::executeWrite(std::string variable, int value)
