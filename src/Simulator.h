@@ -28,6 +28,7 @@ private:
     void executeRun();
     void executeScript(std::string script);
     void executeWrite(std::string variable, int value);
+    void executeRead(std::string variable, std::string outFile);
 
     void printWatchedVars();
 

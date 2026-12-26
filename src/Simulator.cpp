@@ -107,6 +107,25 @@ void Simulator::runCommand(std::string commandStr)
         std::string valueString = argStr.substr(spaceIndex+1);
         executeWrite(varString, std::stoi(valueString));
     }
+    else if (commandStr.starts_with("read"))
+    {
+        if (commandStr.size() < 5)
+        {
+            std::cerr << "Read command must be called with arguments. For usage, run 'help'\n";
+            return;
+        }
+        std::string argStr = commandStr.substr(5);
+        size_t spaceIndex = argStr.find(" ");
+        if (spaceIndex == std::string::npos)
+        {
+            std::cerr << "Must provide two arguments. For usage, run 'help'\n";
+            return;
+        }
+
+        std::string varString = argStr.substr(0, spaceIndex);
+        std::string filePath = argStr.substr(spaceIndex+1);
+        executeRead(varString, filePath);
+    }
     else
     {
         std::cerr << "Unknown command '" + commandStr + "'\n";
@@ -129,6 +148,7 @@ void Simulator::executeHelp()
     std::cout << "  run                  Runs program until the end or the next breakpoint.\n";
     std::cout << "  script [file]        Runs script containing 1 or more of these commands.\n";
     std::cout << "  write [var] [value]  Writes to a given variable. Value must fit within the variable size.\n";
+    std::cout << "  read [var] [file]    Reads a variable value, and appends it on a new line to a text file.\n";
     std::cout << "  exit                 Exit the simulation.\n";
     std::cout << "-----------------------------\n";
 }
@@ -187,7 +207,8 @@ void Simulator::executeBreakpoint(size_t lineNum)
 /**
  * \brief  Gets variable in string form, interpreting the pointer based on the
  *         stated bit length. Pads string with spaces until it reaches the stringLen
- *         argument. If hex is true, formats as hex digits; else, as decimal.
+ *         argument (if arg is set to 0, no padding is added).
+ *         If hex is true, formats as hex digits; else, as decimal.
  */
 static std::string getVarString(
     std::shared_ptr<VariableInfo> info, size_t stringLen, bool inHex
@@ -349,4 +370,31 @@ void Simulator::executeWrite(std::string variable, int value)
         std::cerr << "Unknown variable data type: enum code = " << dataType << "\n";
         return;
     }
+}
+
+void Simulator::executeRead(std::string variable, std::string outFile)
+{
+    std::shared_ptr<VariableInfo> varInfo = std::make_shared<VariableInfo>();
+    if (!m_archLib->m_getVarInfo(variable.c_str(), varInfo.get()))
+    {
+        std::cerr << "Could not find variable to write to.\n";
+        return;
+    }
+    // Get var string in hex
+    std::string varString = getVarString(varInfo, 0, true);
+
+    std::ofstream outStream;
+    outStream.open(outFile, std::ios::app);
+    if (!outStream)
+    {
+        // Could not find file, try creating it
+        outStream.open(outFile);
+        if (!outStream)
+        {
+            std::cerr << "Could not open/create file.\n";
+            return;
+        }
+    }
+    outStream << varString << "\n";
+    outStream.close();
 }
