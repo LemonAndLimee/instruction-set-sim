@@ -27,6 +27,9 @@ private:
     ExecutionResult executeStep();
     void executeRun();
     void executeScript(std::string script);
+    void executeWrite(std::string variable, int value);
+
+    void printWatchedVars();
 
     std::shared_ptr<ArchitectureLibrary> m_archLib;
     std::vector<std::string> m_programLines;

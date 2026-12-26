@@ -88,6 +88,25 @@ void Simulator::runCommand(std::string commandStr)
         std::string script = commandStr.substr(7);
         executeScript(script);
     }
+    else if (commandStr.starts_with("write"))
+    {
+        if (commandStr.size() < 6)
+        {
+            std::cerr << "Write command must be called with arguments. For usage, run 'help'\n";
+            return;
+        }
+        std::string argStr = commandStr.substr(6);
+        size_t spaceIndex = argStr.find(" ");
+        if (spaceIndex == std::string::npos)
+        {
+            std::cerr << "Must provide two arguments. For usage, run 'help'\n";
+            return;
+        }
+
+        std::string varString = argStr.substr(0, spaceIndex);
+        std::string valueString = argStr.substr(spaceIndex+1);
+        executeWrite(varString, std::stoi(valueString));
+    }
     else
     {
         std::cerr << "Unknown command '" + commandStr + "'\n";
@@ -98,18 +117,19 @@ void Simulator::executeHelp()
 {
     std::cout << "-----------------------------\n";
     std::cout << "User Commands:\n";
-    std::cout << "  help               Prints this message.\n";
-    std::cout << "  info               Prints specs about the loaded architecture, including variable "
+    std::cout << "  help                 Prints this message.\n";
+    std::cout << "  info                 Prints specs about the loaded architecture, including variable "
         << "names available to watch.\n";
-    std::cout << "  reset              Resets CPU memory, registers, flags, etc. to default state. "
+    std::cout << "  reset                Resets CPU memory, registers, flags, etc. to default state. "
         << "This does not reset the loaded program or any watches/breakpoints.\n";
-    std::cout << "  watch [var]        Watches a specific variable, to be displayed during pauses. "
+    std::cout << "  watch [var]          Watches a specific variable, to be displayed during pauses. "
         << "For variable names see the info command.\n";
-    std::cout << "  breakpoint [line]  Adds/removes a breakpoint on the specific line number.\n";
-    std::cout << "  step               Runs the single next instruction.\n";
-    std::cout << "  run                Runs program until the end or the next breakpoint.\n";
-    std::cout << "  script [file]      Runs script containing 1 or more of these commands.\n";
-    std::cout << "  exit               Exit the simulation.\n";
+    std::cout << "  breakpoint [line]    Adds/removes a breakpoint on the specific line number.\n";
+    std::cout << "  step                 Runs the single next instruction.\n";
+    std::cout << "  run                  Runs program until the end or the next breakpoint.\n";
+    std::cout << "  script [file]        Runs script containing 1 or more of these commands.\n";
+    std::cout << "  write [var] [value]  Writes to a given variable. Value must fit within the variable size.\n";
+    std::cout << "  exit                 Exit the simulation.\n";
     std::cout << "-----------------------------\n";
 }
 
@@ -205,15 +225,8 @@ static std::string getVarString(
     return string;
 }
 
-// Returns true if there are more instructions to execute, or false if
-// there was a halt operation or an error
-ExecutionResult Simulator::executeStep()
+void Simulator::printWatchedVars()
 {
-    if (!m_isHalted) m_cycleCount++;
-    std::cout << "-----------------------------\n";
-    std::cout << "Line " << m_currentLineNum << ": " << m_cycleCount << " cycles\n";
-    ExecutionResult result = m_archLib->m_step();
-    // Print watched vars
     for (auto watch : m_config->watches)
     {
         std::string var = watch.first + ":";
@@ -230,6 +243,18 @@ ExecutionResult Simulator::executeStep()
         std::cout << getVarString(info, 0, false);
         std::cout << "\n";
     }
+}
+
+// Returns true if there are more instructions to execute, or false if
+// there was a halt operation or an error
+ExecutionResult Simulator::executeStep()
+{
+    if (!m_isHalted) m_cycleCount++;
+    std::cout << "-----------------------------\n";
+    std::cout << "Line " << m_currentLineNum << ": " << m_cycleCount << " cycles\n";
+    ExecutionResult result = m_archLib->m_step();
+    // Print watched vars
+    printWatchedVars();
     std::cout << "-----------------------------\n";
     if (result.status == true) m_currentLineNum = result.nextLineNum;
     else m_isHalted = true;
@@ -274,5 +299,53 @@ void Simulator::executeScript(std::string script)
     for (std::string command : scriptLines)
     {
         runCommand(command);
+    }
+}
+
+void Simulator::executeWrite(std::string variable, int value)
+{
+    VariableInfo varInfo;
+    if (!m_archLib->m_getVarInfo(variable.c_str(), &varInfo))
+    {
+        std::cerr << "Could not find variable to write to.\n";
+        return;
+    }
+    void* varPtr = varInfo.pointer;
+    VarDType dataType = varInfo.dataType;
+
+    if (dataType == UINT8_T)
+    {
+        uint8_t* ptr = (uint8_t*)varPtr;
+        if (value < 0 || value > 0xFF)
+        {
+            std::cerr << "Write value out of range.\n";
+            return;
+        }
+        *ptr = value;
+    }
+    else if (dataType == UINT16_T)
+    {
+        uint16_t* ptr = (uint16_t*)varPtr;
+        if (value < 0 || value > 0xFFFF)
+        {
+            std::cerr << "Write value out of range.\n";
+            return;
+        }
+        *ptr = value;
+    }
+    else if (dataType == UINT32_T)
+    {
+        uint32_t* ptr = (uint32_t*)varPtr;
+        if (value < 0 || value > 0xFFFFFFFF)
+        {
+            std::cerr << "Write value out of range.\n";
+            return;
+        }
+        *ptr = value;
+    }
+    else
+    {
+        std::cerr << "Unknown variable data type: enum code = " << dataType << "\n";
+        return;
     }
 }
