@@ -158,6 +158,7 @@ void Simulator::executeWatch(std::string variable)
     if (!m_config->watches.contains(variable))
     {
         m_config->watches[variable] = varInfo;
+        m_config->watchOrder.push_back(variable);
     }
     std::cout << "Watching variable '" << variable << "'.\n";
 }
@@ -227,15 +228,15 @@ static std::string getVarString(
 
 void Simulator::printWatchedVars()
 {
-    for (auto watch : m_config->watches)
+    for (std::string var : m_config->watchOrder)
     {
-        std::string var = watch.first + ":";
+        std::string varPrint = var + ":";
         // Pad var name string to 15 chars
-        while (var.size() < 15) var = var + " ";
+        while (varPrint.size() < 15) varPrint = varPrint + " ";
     
-        std::shared_ptr<VariableInfo> info = watch.second;
+        std::shared_ptr<VariableInfo> info = m_config->watches[var];
         // Print as var name:    hex value    decimal value
-        std::cout << var << "    ";
+        std::cout << varPrint << "    ";
         // Pad hex value strings to 10 chars
         std::cout << getVarString(info, 10, true);
         std::cout << "    ";
