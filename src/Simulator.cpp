@@ -7,13 +7,15 @@
 
 Simulator::Simulator(
     std::shared_ptr<ArchitectureLibrary> lib, std::vector<std::string>& programLines,
-    std::vector<uint16_t>& lineAddrs
+    std::vector<uint16_t>& lineAddrs, bool isQuiet
 )
 {
     m_archLib = lib;
     m_programLines = programLines;
     m_lineAddrs = lineAddrs;
     m_config = std::make_unique<SimulatorConfig>();
+
+    m_isQuiet = isQuiet;
 
     m_currentLineNum = 1;
     m_isHalted = false;
@@ -278,9 +280,12 @@ ExecutionResult Simulator::executeStep()
     std::cout << "-----------------------------\n";
     std::cout << "Line " << m_currentLineNum << ": " << m_cycleCount << " cycles\n";
     ExecutionResult result = m_archLib->m_step();
-    // Print watched vars
-    printWatchedVars();
-    std::cout << "-----------------------------\n";
+    if (!m_isQuiet)
+    {
+        // Print watched vars
+        printWatchedVars();
+        std::cout << "-----------------------------\n";
+    }
     if (result.status == true) m_currentLineNum = result.nextLineNum;
     else m_isHalted = true;
     return result;

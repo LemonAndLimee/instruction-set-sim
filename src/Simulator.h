@@ -11,7 +11,8 @@ class Simulator
 public:
     Simulator(std::shared_ptr<ArchitectureLibrary> lib,
               std::vector<std::string>& programLines,
-              std::vector<uint16_t>& lineAddrs);
+              std::vector<uint16_t>& lineAddrs,
+              bool isQuiet);
 
     void commandLoop();
 
@@ -36,6 +37,9 @@ private:
     std::vector<std::string> m_programLines;
     std::vector<uint16_t> m_lineAddrs;
     std::unique_ptr<SimulatorConfig> m_config;
+
+    // If true, doesn't print watched vars on each step
+    bool m_isQuiet;
 
     size_t m_currentLineNum;
     bool m_isHalted; // Is the program in a halt state?

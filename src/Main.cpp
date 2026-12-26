@@ -7,15 +7,16 @@
 
 void printUsage()
 {
-    std::cout << "usage: simulator [-h | --help] [-a= | --arch=<architecture>] <assembly file>\n";
+    std::cout << "usage: simulator [-h | --help] [-q | --quiet] [-a= | --arch=<architecture>] <assembly file>\n";
 }
 
 /**
  * \brief  Parses command line arguments and retrieve architecture lib name + assembly file path.
- *         Outputs the two as strings. Returns true if successful, false if args could not be
+ *         If provided, parses the "quiet" arg, meaning limited print outs on each step.
+ *         Outputs them through ptrs. Returns true if successful, false if args could not be
  *         parsed or if the help message was displayed.
  */
-bool parseArgs(int argc, char** argv, std::string* libName, std::string* asmFilePath);
+bool parseArgs(int argc, char** argv, std::string* libName, std::string* asmFilePath, bool* quiet);
 
 /**
  * \brief  Reads assembly file. Outputs in 2 forms: combined string and list of lines.
@@ -28,7 +29,8 @@ int main(int argc, char** argv)
 {
     std::string archLibName;
     std::string assemblyFile;
-    if (parseArgs(argc, argv, &archLibName, &assemblyFile) != true) return 1;
+    bool isQuiet = false;
+    if (parseArgs(argc, argv, &archLibName, &assemblyFile, &isQuiet) != true) return 1;
 
     std::shared_ptr<ArchitectureLibrary> archLib = std::make_shared<ArchitectureLibrary>();
     if (!archLib->load(archLibName))
@@ -51,12 +53,13 @@ int main(int argc, char** argv)
     // Main program loop
     std::vector<uint16_t> lineAddrs;
     lineAddrs.assign(assemblyResult.lineNumAddrs, assemblyResult.lineNumAddrs + lines.size());
-    std::unique_ptr<Simulator> simulator = std::make_unique<Simulator>(archLib, lines, lineAddrs);
+    std::unique_ptr<Simulator> simulator = std::make_unique<Simulator>(archLib, lines,
+                                                                       lineAddrs, isQuiet);
     simulator->commandLoop();
     return 0;
 }
 
-bool parseArgs(int argc, char** argv, std::string* libName, std::string* asmFilePath)
+bool parseArgs(int argc, char** argv, std::string* libName, std::string* asmFilePath, bool* quiet)
 {
     std::string arch;
     for (size_t index = 1; index < argc-1; index++) // Save last argument for asm file
@@ -66,6 +69,10 @@ bool parseArgs(int argc, char** argv, std::string* libName, std::string* asmFile
         {
             printUsage();
             return false;
+        }
+        else if (argStr == "-q" || argStr == "--quiet")
+        {
+            *quiet = true;
         }
         else if (argStr.starts_with("-a"))
         {
