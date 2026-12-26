@@ -107,12 +107,12 @@ bool getVarInfo(const char* variable, VariableInfo* info)
     if (varString == "pc")
     {
         info->pointer = (void*)(&cpu.programCounter);
-        info->bitLen = 16; // 12-bit instr addr = uint16_t
+        info->dataType = UINT16_T; // 12-bit instr addr = uint16_t
     }
     else if (varString == "pc.next")
     {
         info->pointer = (void*)(&cpu.nextProgramCounter);
-        info->bitLen = 16; // 12-bit instr addr = uint16_t
+        info->dataType = UINT16_T; // 12-bit instr addr = uint16_t
     }
     else if (varString[0] == 'r')
     {
@@ -120,17 +120,17 @@ bool getVarInfo(const char* variable, VariableInfo* info)
         int regNum;
         if (!getIntFromString(numStr, 4, &regNum)) return false;
         info->pointer = (void*)(&cpu.registers[regNum]);
-        info->bitLen = 8; // 8-bit register value
+        info->dataType = UINT8_T; // 8-bit register value
     }
     else if (varString == "alu.zero")
     {
         info->pointer = (void*)(&cpu.zeroFlag);
-        info->bitLen = 8; // 1-bit flag = uint8_t
+        info->dataType = UINT8_T; // 1-bit flag = uint8_t
     }
     else if (varString == "alu.carry")
     {
         info->pointer = (void*)(&cpu.carryFlag);
-        info->bitLen = 8; // 1-bit flag = uint8_t
+        info->dataType = UINT8_T; // 1-bit flag = uint8_t
     }
     else if (varString.starts_with("instr_ram"))
     {
@@ -148,7 +148,7 @@ bool getVarInfo(const char* variable, VariableInfo* info)
         if (!getIntFromString(addrStr, 4, &addr)) return false;
     
         info->pointer = (void*)(&cpu.instrRam[addr]);
-        info->bitLen = 32; // 18-bit instruction = uint32_t
+        info->dataType = UINT32_T; // 18-bit instruction = uint32_t
     }
     else if (varString.starts_with("data_ram"))
     {
@@ -165,7 +165,7 @@ bool getVarInfo(const char* variable, VariableInfo* info)
         if (!getIntFromString(addrStr, 8, &addr)) return false;
     
         info->pointer = (void*)(&cpu.dataRam[addr]);
-        info->bitLen = 8; // 8-bit word
+        info->dataType = UINT8_T; // 8-bit word
     }
     else if (varString.starts_with("port"))
     {
@@ -182,7 +182,7 @@ bool getVarInfo(const char* variable, VariableInfo* info)
         if (!getIntFromString(addrStr, 8, &addr)) return false;
     
         info->pointer = (void*)(&cpu.ports[addr]);
-        info->bitLen = 8; // 8-bit word
+        info->dataType = UINT8_T; // 8-bit word
     }
     else if (varString.starts_with("stack"))
     {
@@ -199,7 +199,7 @@ bool getVarInfo(const char* variable, VariableInfo* info)
         if (!getIntFromString(addrStr, 4, &addr)) return false;
     
         info->pointer = (void*)(&cpu.stack[addr]);
-        info->bitLen = 16; // 12-bit instr addr = uint16_t
+        info->dataType = UINT16_T; // 12-bit instr addr = uint16_t
     }
     else
     {

@@ -25,14 +25,20 @@ struct AssemblyResult
     uint16_t* lineNumAddrs;
 };
 
+// Data type of a watched variable
+enum VarDType
+{
+    UINT8_T,
+    UINT16_T,
+    UINT32_T
+};
+
 struct VariableInfo
 {
     void* pointer;
-    // Number of bits in the data type storing the variable (used for conversion).
+    // Data type storing the variable (used for conversion).
     // Not equivalent to the bit lengths of the field in the CPU.
-    // Expected to be a multiple of 8 and power of 2, e.g. 8, 16, 32, ..., to
-    // correspond to uint8_t, uint16_t, etc...
-    size_t bitLen;
+    VarDType dataType;
 };
 
 // Result of a single instruction execution.

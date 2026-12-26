@@ -174,26 +174,30 @@ static std::string getVarString(
 {
     std::stringstream ss;
     // Currently the only supported bit lens are 8, 16, 32
-    if (info->bitLen == 8)
+    if (info->dataType == UINT8_T)
     {
         uint8_t* valuePtr = (uint8_t*)(info->pointer);
         uint8_t value = *valuePtr;
         if (inHex) ss << "0x" << std::hex << std::setw(2) << std::setfill('0') << (int)value;
         else ss << std::dec << (int)value;
     }
-    else if (info->bitLen == 16)
+    else if (info->dataType== UINT16_T)
     {
         uint16_t* valuePtr = (uint16_t*)(info->pointer);
         uint16_t value = *valuePtr;
         if (inHex) ss << "0x" << std::hex << std::setw(4) << std::setfill('0') << (int)value;
         else ss << std::dec << (int)value;
     }
-    else if (info->bitLen == 32)
+    else if (info->dataType == UINT32_T)
     {
         uint32_t* valuePtr = (uint32_t*)(info->pointer);
         uint32_t value = *valuePtr;
         if (inHex) ss << "0x" << std::hex << std::setw(8) << std::setfill('0') << (int)value;
         else ss << std::dec << (int)value;
+    }
+    else
+    {
+        std::cerr << "Unknown var data type: enum code = " << info->dataType << "\n";
     }
 
     std::string string = ss.str();
