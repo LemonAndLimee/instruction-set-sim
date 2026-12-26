@@ -239,7 +239,11 @@ void Simulator::executeRun()
         ExecutionResult result = executeStep();
         if (result.status == false) break;
         uint16_t nextAddr = m_lineAddrs[result.nextLineNum-1];
-        if (m_config->breakpointAddresses.contains(nextAddr)) break;
+        if (m_config->breakpointAddresses.contains(nextAddr))
+        {
+            std::cout << "Breakpoint!\n";
+            break;
+        }
     }
 }
 
