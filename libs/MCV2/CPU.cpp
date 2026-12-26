@@ -23,9 +23,16 @@ void CPU::loadInstrBlock(std::vector<InstructionPtr>& instructions, uint8_t bloc
 {
     std::cout << "Loading block " << int(blockIndex) << " into RAM...\n";
     uint16_t blockStartIndex = blockIndex * INSTR_RAM_LEN;
-    for (size_t index = blockStartIndex; index < blockStartIndex + INSTR_RAM_LEN; index++)
+    for (size_t index = 0; index < INSTR_RAM_LEN; index++)
     {
-        InstructionPtr instr = instructions[index];
+        size_t globalIndex = index + blockStartIndex;
+        // If the block is only partially filled, pad the rest with halt instructions
+        if (globalIndex > instructions.size()-1)
+        {
+            instrRam[index] = 0;
+            continue;
+        }
+        InstructionPtr instr = instructions[blockStartIndex + index];
         uint32_t compactInstr = instructionToCompact(instr);
         instrRam[index] = compactInstr;
     }
@@ -120,7 +127,7 @@ static void ADD(uint8_t op1, uint8_t op2, uint8_t op3, CPU& cpu)
     // Set flags
     cpu.zeroFlag = result == 0;
     // Carry is true if result overflows 8 bits
-    cpu.carryFlag = (reg1 + reg2) > 0xFF;
+    cpu.carryFlag = (uint16_t)(reg1 + reg2) > 0xFF;
 
     cpu.nextProgramCounter = cpu.programCounter+1;
 }
@@ -134,7 +141,7 @@ static void ADDI(uint8_t op1, uint8_t op2, uint8_t op3, CPU& cpu)
     // Set flags
     cpu.zeroFlag = result == 0;
     // Carry is true if result overflows 8 bits
-    cpu.carryFlag = (cpu.registers[op1] + immediate) > 0xFF;
+    cpu.carryFlag = (uint16_t)(cpu.registers[op1] + immediate) > 0xFF;
 
     cpu.nextProgramCounter = cpu.programCounter+1;
 }
@@ -148,10 +155,8 @@ static void SUB(uint8_t op1, uint8_t op2, uint8_t op3, CPU& cpu)
 
     // Set flags
     cpu.zeroFlag = result == 0;
-    // Sub operation does (A ADD invert B), with a carry in
-    // So it is reg1 + NOT reg2 + 1, and we get a carry if that overflows
-    int subResultBits = reg1 + (~reg2) + 1;
-    cpu.carryFlag = subResultBits > 0xFF;
+    // We know that the carry out is 1 if A >= B, else 0
+    cpu.carryFlag = reg1 >= reg2;
 
     cpu.nextProgramCounter = cpu.programCounter+1;
 }
