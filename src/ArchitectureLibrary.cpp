@@ -53,6 +53,12 @@ bool ArchitectureLibrary::load(const std::string& name)
         std::cerr << "Error getting load program function.\n";
         return false;
     }
+    m_getLabelAddr = (getLabelAddrFn)(getFunction("getLabelAddr"));
+    if (!m_getLabelAddr)
+    {
+        std::cerr << "Error getting label address function.\n";
+        return false;
+    }
     m_reset = (resetFn)(getFunction("reset"));
     if (!m_reset)
     {

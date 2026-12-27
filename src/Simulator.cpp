@@ -7,7 +7,7 @@
 
 Simulator::Simulator(
     std::shared_ptr<ArchitectureLibrary> lib, std::vector<std::string>& programLines,
-    std::vector<uint16_t>& lineAddrs, bool isQuiet
+    std::vector<int>& lineAddrs, bool isQuiet
 )
 {
     m_archLib = lib;
@@ -66,18 +66,16 @@ bool Simulator::runCommand(std::string commandStr)
             std::cerr << "Breakpoint command must be called with a variable. For usage, run 'help'\n";
             return true;
         }
-        std::string lineNumStr = commandStr.substr(11);
-        size_t lineNum;
+        std::string argStr = commandStr.substr(11);
         try
         {
-            lineNum = std::stoi(lineNumStr);
+            size_t lineNum = std::stoi(argStr);
+            executeBreakpoint(lineNum);
         }
         catch(const std::exception& e)
         {
-            std::cerr << "Could not convert '" << lineNumStr << "' to int.\n";
-            return true;
+            executeBreakpoint(argStr);
         }
-        executeBreakpoint(lineNum);
     }
     else if (commandStr == "step") executeStep();
     else if (commandStr == "run") executeRun();
@@ -141,20 +139,20 @@ void Simulator::executeHelp()
 {
     std::cout << "-----------------------------\n";
     std::cout << "User Commands:\n";
-    std::cout << "  help                 Prints this message.\n";
-    std::cout << "  info                 Prints specs about the loaded architecture, including variable "
+    std::cout << "  help                     Prints this message.\n";
+    std::cout << "  info                     Prints specs about the loaded architecture, including variable "
         << "names available to watch.\n";
-    std::cout << "  reset                Resets CPU memory, registers, flags, etc. to default state. "
+    std::cout << "  reset                    Resets CPU memory, registers, flags, etc. to default state. "
         << "This does not reset the loaded program or any watches/breakpoints.\n";
-    std::cout << "  watch [var]          Watches a specific variable, to be displayed during pauses. "
+    std::cout << "  watch [var]              Watches a specific variable, to be displayed during pauses. "
         << "For variable names see the info command.\n";
-    std::cout << "  breakpoint [line]    Adds/removes a breakpoint on the specific line number.\n";
-    std::cout << "  step                 Runs the single next instruction.\n";
-    std::cout << "  run                  Runs program until the end or the next breakpoint.\n";
-    std::cout << "  script [file]        Runs script containing 1 or more of these commands.\n";
-    std::cout << "  write [var] [value]  Writes to a given variable. Value must fit within the variable size.\n";
-    std::cout << "  read [var] [file]    Reads a variable value, and appends it on a new line to a text file.\n";
-    std::cout << "  exit                 Exit the simulation.\n";
+    std::cout << "  breakpoint [line|label]  Adds/removes a breakpoint on the specific line number or branch label.\n";
+    std::cout << "  step                     Runs the single next instruction.\n";
+    std::cout << "  run                      Runs program until the end or the next breakpoint.\n";
+    std::cout << "  script [file]            Runs script containing 1 or more of these commands.\n";
+    std::cout << "  write [var] [value]      Writes to a given variable. Value must fit within the variable size.\n";
+    std::cout << "  read [var] [file]        Reads a variable value, and appends it on a new line to a text file.\n";
+    std::cout << "  exit                     Exit the simulation.\n";
     std::cout << "-----------------------------\n";
 }
 
@@ -195,7 +193,7 @@ void Simulator::executeBreakpoint(size_t lineNum)
         std::cerr << "Out of range line num for breakpoint: " << lineNum << "\n";
         return;
     }
-    uint16_t breakpointAddr = m_lineAddrs[lineNum-1];
+    int breakpointAddr = m_lineAddrs[lineNum-1];
 
     if (m_config->breakpointAddresses.contains(breakpointAddr))
     {
@@ -206,6 +204,27 @@ void Simulator::executeBreakpoint(size_t lineNum)
     {
         m_config->breakpointAddresses.insert(breakpointAddr);
         std::cout << "Breakpoint added on line " << lineNum << ".\n";
+    }
+}
+
+void Simulator::executeBreakpoint(std::string label)
+{
+    int labelAddr = m_archLib->m_getLabelAddr(label.c_str());
+    if (labelAddr < 0)
+    {
+        std::cerr << "Failed to add breakpoint: invalid label.\n";
+        return;
+    }
+
+    if (m_config->breakpointAddresses.contains(labelAddr))
+    {
+        m_config->breakpointAddresses.erase(labelAddr);
+        std::cout << "Removed breakpoint for label " << label << ".\n";
+    }
+    else
+    {
+        m_config->breakpointAddresses.insert(labelAddr);
+        std::cout << "Breakpoint added for label " << label << ", addr " << labelAddr << ".\n";
     }
 }
 

@@ -11,7 +11,7 @@ class Simulator
 public:
     Simulator(std::shared_ptr<ArchitectureLibrary> lib,
               std::vector<std::string>& programLines,
-              std::vector<uint16_t>& lineAddrs,
+              std::vector<int>& lineAddrs,
               bool isQuiet);
 
     void commandLoop();
@@ -25,6 +25,7 @@ private:
     void executeReset();
     void executeWatch(std::string variable);
     void executeBreakpoint(size_t lineNum);
+    void executeBreakpoint(std::string label);
     ExecutionResult executeStep();
     void executeRun();
     bool executeScript(std::string script);
@@ -35,7 +36,7 @@ private:
 
     std::shared_ptr<ArchitectureLibrary> m_archLib;
     std::vector<std::string> m_programLines;
-    std::vector<uint16_t> m_lineAddrs;
+    std::vector<int> m_lineAddrs;
     std::unique_ptr<SimulatorConfig> m_config;
 
     // If true, doesn't print watched vars on each step

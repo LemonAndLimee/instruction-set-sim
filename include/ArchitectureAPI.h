@@ -22,7 +22,7 @@ struct AssemblyResult
     bool status;
     // Array of instruction addresses corresponding to line numbers.
     // Corresponding addr = array[line num - 1]
-    uint16_t* lineNumAddrs;
+    int* lineNumAddrs;
 };
 
 // Data type of a watched variable
@@ -67,6 +67,13 @@ typedef ArchitectureInfo* (*getArchitectureInfoFn)(bool);
  */
 ARCH_EXPORT AssemblyResult ARCH_CALL loadProgram(const char* programStr);
 typedef AssemblyResult (*loadProgramFn)(const char*);
+
+/**
+ * \brief  Returns address corresponding to branch label (used for breakpoints). Returns -1
+ *         if label can't be resolved.
+ */
+ARCH_EXPORT int ARCH_CALL getLabelAddr(const char* label);
+typedef int (*getLabelAddrFn)(const char*);
 
 /**
  * \brief  Resets memories, registers, flags, etc. to default states. Does not reset

@@ -17,5 +17,5 @@ struct SimulatorConfig
     // Copy of watched variable names, in the order to print
     std::vector<std::string> watchOrder;
     // Breakpoint instruction addresses
-    std::unordered_set<uint16_t> breakpointAddresses;
+    std::unordered_set<int> breakpointAddresses;
 };

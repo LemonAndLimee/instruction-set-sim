@@ -51,7 +51,7 @@ int main(int argc, char** argv)
     std::cout << "-----------------------------\n";
 
     // Main program loop
-    std::vector<uint16_t> lineAddrs;
+    std::vector<int> lineAddrs;
     lineAddrs.assign(assemblyResult.lineNumAddrs, assemblyResult.lineNumAddrs + lines.size());
     std::unique_ptr<Simulator> simulator = std::make_unique<Simulator>(archLib, lines,
                                                                        lineAddrs, isQuiet);

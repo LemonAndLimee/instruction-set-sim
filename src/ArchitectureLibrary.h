@@ -28,6 +28,7 @@ public:
     // Loaded functions exported by the library
     getArchitectureInfoFn m_getArchitectureInfo;
     loadProgramFn m_loadProgram;
+    getLabelAddrFn m_getLabelAddr;
     resetFn m_reset;
     getVarInfoFn m_getVarInfo;
     stepFn m_step;

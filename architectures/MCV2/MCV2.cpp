@@ -82,6 +82,18 @@ AssemblyResult loadProgram(const char* programStr)
 }
 
 extern "C" ARCH_EXPORT
+int getLabelAddr(const char* label)
+{
+    std::string labelStr = std::string(label);
+    if (!assembledProgram.labelAddresses.contains(labelStr))
+    {
+        std::cerr << "Could not find label " << labelStr << "\n";
+        return -1;
+    }
+    return assembledProgram.labelAddresses[labelStr];
+}
+
+extern "C" ARCH_EXPORT
 void reset()
 {
     cpu.resetState();

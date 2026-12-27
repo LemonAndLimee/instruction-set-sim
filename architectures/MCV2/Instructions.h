@@ -2,6 +2,7 @@
 #include <string>
 #include <vector>
 #include <memory>
+#include <unordered_map>
 
 #pragma once
 
@@ -36,7 +37,11 @@ struct Program
     // List of addresses corresponding to each written line (including empty and comments)
     // Instr addr = item at index [line num - 1]
     // This is used for breakpoints
-    std::vector<uint16_t> lineAddresses;
+    // Store as ints because it is for returning to the main code, which doesn't know what
+    // dtype we are using.
+    std::vector<int> lineAddresses;
+    // Map of labels to instruction addresses, resolved as the program is assembled.
+    std::unordered_map<std::string, int> labelAddresses;
 };
 
 /**

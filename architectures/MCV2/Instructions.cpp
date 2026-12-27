@@ -7,8 +7,6 @@
 
 using namespace Instructions;
 
-// Map of labels to instruction addresses, resolved as the program is assembled.
-static std::unordered_map<std::string, uint16_t> labelAddresses;
 // Map of labels to instructions that use them. Used during the first pass, where
 // a label may not be known yet.
 static std::unordered_map<std::string, std::vector<InstructionPtr>> labelUses;
@@ -97,7 +95,7 @@ bool Instructions::assembleProgram(std::vector<std::string> lineStrings, Program
         else if (line[lastIdx] == ':')
         {
             std::string label = line.substr(0, line.size()-1);
-            labelAddresses[label] = nextInstrAddr;
+            program.labelAddresses[label] = nextInstrAddr;
         }
         // Otherwise, it must be an instruction string
         else
@@ -119,12 +117,12 @@ bool Instructions::assembleProgram(std::vector<std::string> lineStrings, Program
     for (auto labelUse : labelUses)
     {
         std::string label = labelUse.first;
-        if (labelAddresses.find(label) == labelAddresses.end())
+        if (program.labelAddresses.find(label) == program.labelAddresses.end())
         {
             std::cerr << "Undefined label '" + label + "'\n";
             return false;
         }
-        uint16_t labelAddr = labelAddresses.at(label);
+        uint16_t labelAddr = program.labelAddresses.at(label);
         uint8_t part1 = (labelAddr & 0xF00) >> 8;
         uint8_t part2 = (labelAddr & 0x0F0) >> 4;
         uint8_t part3 = (labelAddr & 0x00F);
